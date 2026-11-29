@@ -142,8 +142,10 @@ body.hasart::before{display:none}
 #info button{font-size:11px;padding:5px 8px;flex-shrink:0}
 
 /* 下のバー */
-.bar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
-.bar .msg{flex:1;font-size:12.5px;color:#e2d6bb;line-height:1.4}
+.bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar>button{flex-shrink:0;white-space:nowrap}
+.bar>.phs{flex-basis:100%;margin:0}
+.bar .msg{flex:1;min-width:0;font-size:12.5px;color:#e2d6bb;line-height:1.4}
 .bar .msg small{display:block;color:var(--muted);font-size:11px}
 
 /* カード(進化カード) */
@@ -346,7 +348,7 @@ body.hasart::before{display:none}
 #opanel .ofoot{font-size:10.5px;color:var(--muted);text-align:center;margin-top:2px}
 #modal .ot{margin-top:10px}#modal .orows{margin-top:6px}
 /* 段階の案内 */
-.phs{display:flex;gap:3px;margin-bottom:4px;flex-wrap:nowrap}
+.phs{display:flex;gap:3px;margin-bottom:4px;flex-wrap:nowrap;overflow:hidden}
 .phs i{font-style:normal;font-size:10px;padding:2px 6px;border-radius:999px;background:#0006;color:#8d8169;border:1px solid #ffffff14;white-space:nowrap}
 .phs i.done{color:#b9ad93;text-decoration:line-through;text-decoration-color:#b9ad9388}
 .phs i.cur{background:var(--paper);color:var(--ink);font-weight:700;border-color:var(--paper)}
@@ -1226,20 +1228,20 @@ function barHTML(){
   if(U.busy)return `<span class="msg">…</span>`;
   const me=S.me;
   if(U.waitAck)return `<span class="msg">…</span>`;
-  if(me.done)return `<span class="msg">${RS()}${OPP()}を待っている…<small>${OPP()}が期を終えると淘汰が起きる</small></span>`;
-  if(!me.drawn)return `<span class="msg">${RS()}山から3枚めくって、1枚を手札にもらう</span><button class="main" data-act="draw">3枚めくる</button>`;
-  if(U.replace)return `<span class="msg">${RS()}生態は5枚まで。外すカードを生態から選ぶ<small>外したカードは退化として相手にも見える</small></span><button data-act="cancel">やめる</button>`;
+  if(me.done)return `${RS()}<span class="msg">${OPP()}を待っている…<small>${OPP()}が期を終えると淘汰が起きる</small></span>`;
+  if(!me.drawn)return `${RS()}<span class="msg">山から3枚めくって、1枚を手札にもらう</span><button class="main" data-act="draw">3枚めくる</button>`;
+  if(U.replace)return `${RS()}<span class="msg">生態は5枚まで。外すカードを生態から選ぶ<small>外したカードは退化として相手にも見える</small></span><button data-act="cancel">やめる</button>`;
   if(U.sel){const over=me.hand.length>HAND;
-    return `<span class="msg">${RS()}${esc(C[U.sel].name)}を…</span><button data-act="discard">捨てる</button>${me.adopted?'':`<button class="main" data-act="adopt">生態に入れる</button>`}`}
-  if(me.hand.length>HAND)return `<span class="msg">${RS()}手札は${HAND}枚まで。1枚選んで捨てる</span>`;
-  return `<span class="msg">${RS()}${me.adopted?'生態に入れた':'手札から1枚、生態に入れられる（入れなくてもいい）'}</span><button class="main" data-act="endround">期を終える</button>`;
+    return `${RS()}<span class="msg">${esc(C[U.sel].name)}を…</span><button data-act="discard">捨てる</button>${me.adopted?'':`<button class="main" data-act="adopt">生態に入れる</button>`}`}
+  if(me.hand.length>HAND)return `${RS()}<span class="msg">手札は${HAND}枚まで。1枚選んで捨てる</span>`;
+  return `${RS()}<span class="msg">${me.adopted?'生態に入れた':'手札から1枚、生態に入れられる（入れなくてもいい）'}</span><button class="main" data-act="endround">期を終える</button>`;
 }
 function battleBar(){
   const A=S.b.A,B=S.b.B,t=S.b.turn;
   if(U.anim){if(U.anim.stage!=='done')return `<span class="msg">…</span>`;
     return S.phase==='end'?`<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`:`<span class="msg">ターン${U.anim.e.t} 終了</span><button class="main" data-act="nextturn">次のターンへ</button>`}
   if(S.phase==='end')return `<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`;
-  if(S.b.pend.A||U.waitAck)return `<span class="msg">${BS()}伏せた。${OPP()}を待っている…</span>`;
+  if(S.b.pend.A||U.waitAck)return `${BS()}<span class="msg">伏せた。${OPP()}を待っている…</span>`;
   if(mustWaitView())return `<span class="msg">${OPP()}は目くらみ。${OPP()}が先に出すのを待つ…</span>`;
   const ca=canAtk(A,t),cd=canDef(A,t);
   const need=[];if(ca.length&&!U.bA)need.push('攻め');if(cd.length&&!U.bD)need.push('守り');
@@ -1249,7 +1251,7 @@ function battleBar(){
   let sub=shown?`${OPP()}は目くらみ：${OPP()}の手が先に見えている`:A.dazzle?`目くらみ：${OPP()}はあなたの手を見てから選ぶ`:A.stunNow?'すくみ：このターンは攻めを出せない':'';
   if(!sub&&need.length)sub='選ぶと、出したときの結果が台に出る';
   const peekBtn=has(A,'g17')&&!A.peekUsed?`<button data-act="peekbtn">のぞき見</button>`:'';
-  return `<span class="msg">${BS()}${msg}${sub?`<small>${sub}</small>`:''}</span>${peekBtn}<button class="main" data-act="bgo" ${need.length?'disabled':''}>伏せて勝負</button>`;
+  return `${BS()}<span class="msg">${msg}${sub?`<small>${sub}</small>`:''}</span>${peekBtn}<button class="main" data-act="bgo" ${need.length?'disabled':''}>伏せて勝負</button>`;
 }
 const mustWaitView=()=>S.b.B.dazzle&&!S.b.A.dazzle&&!S.b.pend.B;
 function oppShown(){const p=S.b.pend.B;if(!p||!(S.b.B.dazzle&&!S.b.A.dazzle))return null;return{a:p.a?C[p.a]:null,d:p.d?C[p.d]:null}}
@@ -1399,7 +1401,7 @@ function closeModal(){U.mstack.pop();renderModal()}
 function renderModal(){
   const el=$('#modal');const m=U.mstack[U.mstack.length-1];
   if(!m){el.innerHTML='';return}
-  el.innerHTML=`<div class="ovr" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
+  el.innerHTML=`<div class="ov" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
 }
 function modalBody(m){
   if(m.type==='card'&&inBattle()&&S.phase==='battle'){const c=C[m.id];const rows=outcomeRows(c);const mine=S.b.A.P.eco.includes(c.id);
@@ -1547,7 +1549,7 @@ async function startHost(){
 }
 function hostListen(){
   NET.be.onGuest(NET.code,v=>{const was=NET.guestIn;NET.guestIn=v;if(v&&!was){if(S&&S.phase==='lobby'){S=null;onState(snap(GM))}else render()}});
-  NET.be.onAction(NET.code,a=>{if(!GM)return;if(applyAction(GM,'cpu',a))commit();else NET.be.publish(NET.code,JSON.stringify(GM))});
+  NET.be.onAction(NET.code,a=>{if(!GM)return;applyAction(GM,'cpu',a);commit()});
 }
 async function joinRoom(code){
   resetU();S={phase:'lobby',busy:true,joining:true};render();
