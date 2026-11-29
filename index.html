@@ -852,7 +852,15 @@ function mirror(S){
  部屋ごとに rooms/<code> = {state:"<JSON>", guest:true, actions:{...}}
  ホストが状態を持ち、ゲストは操作を actions に積む。ホストが反映して state を書き戻す。
  ?local=1 のときは同じブラウザ内の BroadcastChannel で動く(動作確認用)。 */
-const FIREBASE_CONFIG=null; /*FIREBASE_CONFIG*/
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyBE9iTfep56Crj9p8mI7FI35bkMntR50Sc",
+  authDomain:"apex-fc0c5.firebaseapp.com",
+  databaseURL:"https://apex-fc0c5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"apex-fc0c5",
+  storageBucket:"apex-fc0c5.firebasestorage.app",
+  messagingSenderId:"38393614749",
+  appId:"1:38393614749:web:4f8966a1b8ca10fe5e9f74"
+};
 const FB_VER='10.12.2';
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
