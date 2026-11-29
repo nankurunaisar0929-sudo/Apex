@@ -209,6 +209,9 @@ body.hasart::before{display:none}
 .effbox{display:block;background:#f3ede0;color:#1c1813;border-radius:8px;padding:6px 9px;font-weight:700;font-size:13px;line-height:1.45}
 .none{color:var(--muted)}
 .dmute{color:#b9ad93;font-size:12px}
+.dmodel b{font-size:14px}.dmodel small{color:#b9ad93;font-size:11px}
+.tipbox{margin-top:2px;padding:10px 12px;border-radius:10px;background:#3a3026;border-left:3px solid #d8b26a;font-size:12.5px;line-height:1.65;color:#eadfc6}
+.tiph{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#d8b26a;letter-spacing:.08em;margin-bottom:3px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #6b5e48;color:#e8dcc0;background:#2c251c;white-space:nowrap}
 .chip.env{border-color:var(--ec);color:var(--ec);background:color-mix(in srgb,var(--ec) 14%,transparent)}
@@ -923,6 +926,58 @@ async function netBackend(){
 }
 const roomURL=code=>{const u=new URL(location.href);u.search='';u.searchParams.set('room',code);if(new URLSearchParams(location.search).get('local'))u.searchParams.set('local','1');return u.toString()};
 
+/* 進化カードの豆知識(もとになった生き物と、その特徴の話) */
+const TIPS={
+bone:'ティラノサウルスの噛む力は3万5千ニュートンを超えたと推定され、陸の動物で最強クラス。骨のかけらが混じったフンの化石も見つかっている。',
+saw:'ホオジロザメの歯はふちが鋸のようにギザギザで、肉を切り裂く。歯は何列も控えていて、抜けても後ろから次々に生え替わる。',
+armorjaw:'ダンクルオステウスには本当の歯がなく、顎の骨そのものが刃のように尖っていた。頭と胸は骨の板の鎧で覆われていた。',
+fang:'スミロドンの上の犬歯は、大きな種では28cmに達した。顎は120度ほども大きく開いたと考えられている。',
+deathroll:'イリエワニは噛みついたまま体ごと回転し、獲物の肉を引きちぎる。噛む力は、測定された現生の動物で最も強い。',
+long:'ティタノボアは約6000万年前の南米にいた史上最大級のヘビで、全長は13mほどと推定されている。',
+team:'オオカミは群れで役割を分けて狩りをし、自分よりずっと大きなヘラジカやバイソンも仕留める。',
+sonic:'シャコのパンチは速すぎて、水中で泡がつぶれる衝撃まで起こす。水槽のガラスを割ってしまうこともある。',
+dive:'ハヤブサは急降下で時速300kmを超え、地球上で最も速い動物とされる。',
+mantis:'カマキリの前脚は鎌のようにとげが並び、獲物をはさむ動きは0.1秒もかからない。',
+scatter:'シャチは仲間と輪になって魚の群れを追い込み、尾びれで叩いて気絶させてから食べる。ノルウェーのニシン漁で知られる狩りだ。',
+wave:'南極のシャチは数頭で並んで泳いで波を起こし、流氷の上のアザラシを海に落として捕まえる。',
+learn:'ハシボソガラスはクルミを道路に置いて車にひかせ、殻を割る。仙台で見られることで知られる。',
+neuro:'キングコブラは世界で最も長い毒ヘビで、主にほかのヘビを食べる。毒は神経に効き、獲物の呼吸を止める。',
+wasp:'エメラルドゴキブリバチはゴキブリの脳に毒を注射して、逃げる気をなくさせる。触角を引いて巣穴に連れ込み、卵を産みつける。',
+gulp:'オニボウズギスの胃は大きく伸び、自分より大きな魚でも丸呑みにできる。',
+lure:'チョウチンアンコウの頭の突起は、中にすむ発光バクテリアの光で光り、暗い深海で獲物をおびき寄せる。',
+elec:'シュモクザメの広い頭には電気を感じる器官（ロレンチーニ器官）が並び、砂に隠れたエイの弱い電気を見つける。',
+heat:'ガラガラヘビは目と鼻の間の「ピット器官」で赤外線を感じ、真っ暗でも獲物の体温が見える。',
+echo:'イルカはカチカチという音を出し、その跳ね返りで周りを知る。砂に潜った魚も見つけ出せる。',
+shock:'デンキウナギの電気は最大で800ボルトを超える。名前はウナギだが、ウナギの仲間ではない。',
+smell:'ホッキョクグマは鼻がとても利き、1km以上離れたアザラシや、雪の下に隠れたアザラシの巣のにおいもかぎ当てる。',
+silk:'ナガコガネグモの巣の中央には、白いジグザグの帯がある。クモの糸は、同じ重さなら鋼鉄より強いとされる。',
+antlion:'アリジゴクはウスバカゲロウの幼虫。すり鉢状の穴の底に隠れ、滑り落ちてきたアリに砂をかけてさらに落とす。',
+club:'アンキロサウルスの尾の先には骨のこぶがあり、振り回して肉食恐竜の脚を打ったと考えられている。',
+iron:'ウロコフネタマガイは深海の熱水噴出孔にすむ巻貝で、足を硫化鉄のうろこで覆っている。体に鉄を使う動物として知られる唯一の例だ。',
+bomb:'ミイデラゴミムシは体内で2つの液を混ぜて化学反応を起こし、お尻から100℃近い高温のガスを音を立てて噴射する。',
+slime:'ヌタウナギは襲われると一瞬で大量の粘液を出し、相手のエラをふさぐ。噛みついたサメが吐き出すほどだ。',
+autotomy:'トカゲは尾を自分で切って逃げる。切れた尾はしばらく動き続けて敵の気を引き、尾はまた生えてくる。',
+playdead:'シシバナヘビは襲われるとひっくり返って腹を見せ、口を開けて舌を出し、くさいにおいまで出して死んだふりをする。',
+dark:'深海魚の中には、当たった光の99.5%以上を吸い込む「超黒色」の皮膚をもつものがいる。ほかの生き物の光に照らされても見えにくい。',
+counter:'ホタルイカは腹側を光らせて、下から見たときに上からの光にまぎれ、自分の影を消す。これをカウンターイルミネーションという。',
+curl:'三葉虫の中には、ダンゴムシのように体を丸めて硬い殻で身を守るものがいた。丸まったままの化石も見つかっている。',
+giant:'パラケラテリウムは史上最大級の陸の哺乳類で、肩の高さは5m近く、体重は15トンを超えたと推定されている。サイの仲間だが角はない。',
+fat:'セイウチの皮膚の下の脂肪は厚さ10cmを超えることがあり、冷たい海で体温を守る。',
+quill:'ヤマアラシの針は毛が変化したもの。飛ばすことはできないが、触れた相手に抜けて刺さる。',
+frog:'コバルトヤドクガエルは鮮やかな色で毒があることを知らせる。毒は食べたアリやダニから取り込んだもので、飼育下ではほとんど毒をもたない。',
+stolen:'ヤマカガシは首の後ろに毒の腺をもつ。その毒は、食べたヒキガエルの毒をため込んだものだ。',
+school:'マイワシは大きな群れで一つの生き物のように動き、敵に狙いを絞らせない。',
+hop:'カンガルーネズミはヘビに襲われると一瞬で高く跳び上がり、空中でヘビを蹴りつけることもある。',
+sprint:'プロングホーンは時速80km以上で走り、その速さを長く保てる。走り続ける力ではチーターを上回る。',
+burrow:'ハダカデバネズミは地下のトンネルで暮らす。酸素がまったくなくても18分ほど生きられる。',
+sand:'ヒラメは砂に潜り、体の色を周りの砂に合わせて変える。両目は体の左側に寄っている。',
+glass:'アマガエルモドキは眠るとき、血液中の赤血球の大部分を肝臓にしまい、体をさらに透明にする。',
+leaf:'コノハムシは体の形も色も葉そっくりで、葉脈や虫食いの跡のような模様まである。歩くときは風に揺れる葉のように体をゆらす。',
+glowslime:'コウモリダコは襲われると、腕の先から光る粘液を吐き出し、相手の目をくらませて逃げる。',
+crypto:'クマムシは乾くと体を縮めて「乾眠」に入り、真空や強い放射線、極端な寒さにも耐える。水を与えると動き出す。',
+fly:'鳥の骨は中が空洞で、すき間に細い支えの柱が通っている。軽くて丈夫な骨が、飛ぶことを支えている。',
+};
+
 /* ===== UI ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1184,7 +1239,7 @@ function modalBody(m){
       <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>
       <dt>強い季節</dt><dd class="chips">${c.env.length?c.env.map(envChip).join(''):'<span class="none">なし</span>'}</dd>
       <dt>特徴</dt><dd class="chips">${c.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</dd>
-      ${c.kind==='atk'?`<dt>痕跡</dt><dd class="dmute">${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd class="dmute">${esc(c.model)}${c.rare?'　<span class="gem">★</span>珍しいカード':''}</dd></dl></div><div class="row"><button data-act="close">閉じる</button></div>`}
+      ${c.kind==='atk'?`<dt>痕跡</dt><dd class="dmute">${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd class="dmodel"><b>${esc(c.model)}</b>${c.rare?'　<span class="gem">★</span><small>珍しいカード</small>':''}</dd></dl></div>${TIPS[c.id]?`<div class="tipbox"><span class="tiph">${ic('のぞき見')}豆知識</span>${esc(TIPS[c.id])}</div>`:''}<div></div><div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='offer'){
     return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id)})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
   if(m.type==='result'){const r=S.res;
