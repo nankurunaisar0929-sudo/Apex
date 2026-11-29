@@ -30,8 +30,11 @@ body.env-穏やか::before{background:radial-gradient(120% 70% at 50% 45%,rgba(1
 body.env-dis::before{background:radial-gradient(120% 70% at 50% 45%,rgba(200,40,30,.3),rgba(40,0,0,.5))}
 body.env-battle::before{background:radial-gradient(90% 60% at 50% 50%,rgba(160,40,30,.16),rgba(0,0,0,.4))}
 body{background-image:var(--field,none);background-size:cover;background-position:center;transition:background-image .8s}
-body.hasart::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(20,16,12,.62),rgba(20,16,12,.38) 38%,rgba(20,16,12,.42) 62%,rgba(20,16,12,.78));z-index:0}
-body.hasart.lightart::after{background:linear-gradient(rgba(28,22,16,.72),rgba(28,22,16,.55) 38%,rgba(28,22,16,.58) 62%,rgba(28,22,16,.82))}
+body.hasart::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(20,16,12,.42),rgba(20,16,12,.12) 35%,rgba(20,16,12,.16) 62%,rgba(20,16,12,.62));z-index:0}
+body.hasart.lightart::after{background:linear-gradient(rgba(28,22,16,.5),rgba(28,22,16,.28) 35%,rgba(28,22,16,.32) 62%,rgba(28,22,16,.68))}
+body.hasart .strip,body.hasart .pl,body.hasart .omen,body.hasart .lane .lt,body.hasart .bar .msg,body.hasart .ecorow .lbl,body.hasart .blog,body.hasart .traces small{text-shadow:0 1px 3px #000,0 0 8px #0009}
+body.hasart .omen{background:#0008;border-radius:10px;padding:4px 10px}
+body.hasart .ev{background:#1c1712d9}body.hasart .ev.dis{background:#3a0f0bd9}
 body.hasart::before{display:none}
 #app>*{position:relative;z-index:1}
 
@@ -85,7 +88,8 @@ body.hasart::before{display:none}
 @keyframes wig{to{transform:rotate(2deg) translateY(-3px)}}
 
 /* 中央 */
-.field{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;overflow:hidden;align-items:center;gap:8px;padding:4px 12px}
+.field{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;align-items:center;padding:4px 12px}
+.fit{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;transform-origin:50% 50%;flex-shrink:0}
 .ev{width:100%;max-width:340px;background:#0007;border:1px solid #ffffff22;border-radius:14px;padding:12px 16px;text-align:center}
 .ev.new{animation:rise .5s}
 .ev.dis{border-color:#c8443a;background:#3a0f0b99}
@@ -200,6 +204,16 @@ body.hasart::before{display:none}
 .det{display:flex;gap:12px;align-items:flex-start}
 .det .art{width:42%;max-width:170px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--paper)}
 .det .art img{width:100%;height:100%;object-fit:cover}
+.gkc{--w:150px;width:var(--w);flex-shrink:0;border-radius:calc(var(--w)*.045);padding:calc(var(--w)*.026);background:var(--foil);box-shadow:0 8px 20px #000a;position:relative;overflow:hidden}
+.gkc.r-銀{--foil:linear-gradient(135deg,#f4f6f8,#9aa3ac 25%,#ffffff 45%,#7f8891 65%,#e1e6ea 85%,#8d969f)}
+.gkc.r-金{--foil:linear-gradient(135deg,#fff0b0,#c8952c 22%,#fff6cf 44%,#a8741a 64%,#efcd6a 84%,#9e6b12);box-shadow:0 0 18px #d4ad3a88,0 8px 20px #000a}
+.gkc.r-虹{--foil:linear-gradient(135deg,#ffc6dc,#ffe7a1 18%,#b6f3c6 36%,#a6dcff 54%,#d0b6ff 72%,#ffc2df 88%,#bdf0ff);box-shadow:0 0 22px #b28dffaa,0 8px 20px #000a}
+.gkc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:260% 100%;animation:foil 3.8s linear infinite;pointer-events:none;mix-blend-mode:overlay}
+.gkc-in{background:#f3ede0;border-radius:calc(var(--w)*.03);overflow:hidden}
+.gkc-art{aspect-ratio:92/110;overflow:hidden}.gkc-art img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;mix-blend-mode:multiply}
+.gkc-nm{display:flex;flex-direction:column;align-items:center;padding:calc(var(--w)*.03) 4px calc(var(--w)*.045);color:#1c1813}
+.gkc-nm b{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;font-weight:800;font-size:calc(var(--w)*.09);letter-spacing:.15em;padding-left:.15em}
+.gkc-nm i{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:calc(var(--w)*.065);color:#5d554a}
 .det dl{margin:0;display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0;flex:1}
 .det dt{font-size:10.5px;color:var(--muted);letter-spacing:.08em;margin-top:4px}.det dd{margin:0;line-height:1.45}
 .det .dname b{font-size:19px;font-weight:900}
@@ -216,7 +230,7 @@ body.hasart::before{display:none}
 .chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #6b5e48;color:#e8dcc0;background:#2c251c;white-space:nowrap}
 .chip.env{border-color:var(--ec);color:var(--ec);background:color-mix(in srgb,var(--ec) 14%,transparent)}
 .chip .ic{width:1.15em;height:1.15em}
-.chips.sm{margin-top:4px;gap:4px}.chips.sm .chip{font-size:10px;padding:3px 7px}
+.chips.sm{margin-top:3px;gap:4px;flex-wrap:nowrap;overflow:hidden}.chips.sm .chip{font-size:10px;padding:3px 7px}
 .kindtag{display:inline-block;font-size:11px;color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px}
 .kindtag.atk{background:var(--atk)}.kindtag.def{background:var(--def)}
 .res-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:10px;background:#0005}
@@ -1090,9 +1104,17 @@ function render(){
   if(!S||S.phase==='title'){app.innerHTML=titleHTML();return}
   if(S.phase==='lobby'){app.innerHTML=lobbyHTML();return}
   if(S.phase==='setup'){app.innerHTML=setupHTML();renderInfo();return}
-  app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field">${inBattle()?arenaHTML():eventHTML()}</main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`;
+  app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field"><div class="fit">${inBattle()?arenaHTML():eventHTML()}</div></main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`;
   renderInfo();
+  fitField();
 }
+/* 中央の欄が入りきらないときは、まるごと縮めて収める */
+function fitField(){const f=document.querySelector('.field'),x=f&&f.querySelector('.fit');if(!x)return;
+  x.style.transform='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const need=x.scrollHeight;const s=need>avail&&need>0?Math.max(.55,avail/need):1;if(s<1)x.style.transform=`scale(${s.toFixed(3)})`}
+window.addEventListener('resize',()=>fitField());
+/* 学名カード(箔の縁・絵・名前) */
+function gkHTML(g,w=150){return `<div class="gkc r-${g.rar}" style="--w:${w}px"><div class="gkc-in"><div class="gkc-art"><img src="${gimg(g.id)}" alt=""></div><div class="gkc-nm"><b>${esc(g.name)}</b><i>${esc(g.latin)}</i></div></div></div>`}
 function titleHTML(){return `<div class="title"><h1>トップ<br>プレデター</h1><p>試作 v2</p><button class="main" data-act="host">ともだちと対戦</button><button data-act="start">ひとりで遊ぶ（Claudeと）</button><button class="ghost" data-act="rules">遊び方</button></div>`}
 function setupHTML(){
   const n=U.setupSel.length;
@@ -1250,7 +1272,7 @@ function modalBody(m){
   if(m.type==='intro'){const b=S.b;
     return `<h3>決戦</h3><div class="rules"><p>毎ターン、<b>攻めと守りを1枚ずつ</b>伏せて同時に出す。</p><p>あなたの攻めは相手の守りに、相手の攻めはあなたの守りに当たる。<b>同じ色</b>なら破って <b>−2</b>、違えば防がれる。</p>${MRULE()}<p>相手の生態は伏せられている。手がかりは<b>痕跡</b>と、出てきたカード。<b>素早い</b>方が先に当たり、相手が倒れたら相手の攻めは届かない。</p><p>決戦の始めに個体<b>+${BATTLE_BONUS}</b>。${MAXTURN}ターンで決着しなければ、個体の多い方が勝ち。</p>${b.startLines.length?`<p style="color:#ffcfa0">${esc(b.startLines.join(' ／ '))}</p>`:''}</div><div class="row"><button class="main" data-act="introgo">始める</button></div>`}
   if(m.type==='crt'){const P=m.id==='me'?S.me:S.cpu;const g=P.gaku?GK[P.gaku]:null;let h='';
-    if(g)h+=`<div class="det"><div class="art"><img src="${gimg(g.id)}" alt=""></div><dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>`;
+    if(g)h+=`<div class="det">${gkHTML(g,150)}<dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>`;
     else h+=`<h3>「${esc(P.species)}」</h3><p class="sub">学名 未記載。生態のカードの特徴が学名のレシピに合うと、学名がつく。</p>`;
     if(m.id==='me')h+=`<p class="sub">いまの特徴：${esc([...new Set(P.eco.flatMap(id=>C[id].traits))].join('・')||'なし')}</p>`;
     else{const t=traces(P);h+=`<p class="sub">痕跡：${t.map(x=>trHTML(x,'sm')+TRACE_N[x]).join('　')||'なし'}${P.fossils.length?`<br>退化したカード：${esc(P.fossils.map(id=>C[id].name).join('・'))}`:''}</p>`}
