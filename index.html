@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>頂点への進化 試作v2</title>
+<style>
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-display:swap;src:url(fonts/zkg-400.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(fonts/zkg-700.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(fonts/zkg-900.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-weight:800;font-display:swap;src:url(fonts/shippori-800.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(fonts/spacemono-400.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;src:url(fonts/cormorant-600i.woff2) format("woff2")}
+:root{--paper:#efe6d2;--paper2:#e4d8bd;--ink:#1d1812;--ink2:#4a3f2f;--atk:#9b2c1f;--def:#24614f;--gold:#d4ad3a;--silver:#c9ced3;--muted:#9a8e78;--bg:#1b1712;--line:#4a4032}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:#2c251c;border:1px solid #5e5240;border-radius:10px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--paper);color:var(--ink);border:none;font-weight:700;padding:12px 20px;border-radius:12px;box-shadow:0 3px 0 #9b8c6c;white-space:nowrap}
+button.main:active{transform:translateY(2px);box-shadow:0 1px 0 #9b8c6c}
+button:disabled{opacity:.35}
+button.ghost{background:none;border:none;color:var(--muted);padding:6px 8px}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;transition:background 1.2s;z-index:0}
+body.env-寒冷::before{background:radial-gradient(120% 70% at 50% 45%,rgba(110,160,215,.22),transparent)}
+body.env-灼熱::before{background:radial-gradient(120% 70% at 50% 45%,rgba(230,120,40,.22),transparent)}
+body.env-渇水::before{background:radial-gradient(120% 70% at 50% 45%,rgba(210,170,90,.2),transparent)}
+body.env-洪水::before{background:radial-gradient(120% 70% at 50% 45%,rgba(60,120,170,.24),transparent)}
+body.env-暗闇::before{background:radial-gradient(60% 50% at 50% 45%,rgba(60,60,100,.18),rgba(0,0,0,.6))}
+body.env-獲物不足::before{background:radial-gradient(120% 70% at 50% 45%,rgba(150,150,140,.16),transparent)}
+body.env-穏やか::before{background:radial-gradient(120% 70% at 50% 45%,rgba(120,170,90,.2),transparent)}
+body.env-dis::before{background:radial-gradient(120% 70% at 50% 45%,rgba(200,40,30,.3),rgba(40,0,0,.5))}
+body.env-battle::before{background:radial-gradient(90% 60% at 50% 50%,rgba(160,40,30,.16),rgba(0,0,0,.4))}
+body{background-image:var(--field,none);background-size:cover;background-position:center;transition:background-image .8s}
+body.hasart::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(20,16,12,.62),rgba(20,16,12,.38) 38%,rgba(20,16,12,.42) 62%,rgba(20,16,12,.78));z-index:0}
+body.hasart.lightart::after{background:linear-gradient(rgba(28,22,16,.72),rgba(28,22,16,.55) 38%,rgba(28,22,16,.58) 62%,rgba(28,22,16,.82))}
+body.hasart::before{display:none}
+#app>*{position:relative;z-index:1}
+
+/* 上の帯 */
+.strip{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 12px 2px;font-size:11px;color:var(--muted)}
+.strip .steps{display:flex;gap:2px;align-items:center}
+.strip .steps span{padding:2px 5px;border-radius:5px;white-space:nowrap}
+.strip .steps span.cur{background:var(--paper);color:var(--ink);font-weight:700}
+.strip .steps span.done{opacity:.45}
+.strip .steps span.dis{color:#e0786c}
+.strip .steps span.dis.cur{background:#c8443a;color:#fff}
+.strip .steps i{font-style:normal;opacity:.4}
+.strip .menu{font-size:11px;padding:3px 7px}
+
+/* プレイヤーの欄 */
+.pl{display:flex;gap:10px;align-items:center;padding:5px 12px}
+.port{width:48px;height:64px;border-radius:5px;overflow:hidden;background:var(--paper);flex-shrink:0;position:relative;box-shadow:0 2px 8px #0008}
+.port img{width:100%;height:100%;object-fit:cover;display:block}
+.port.blank{display:grid;place-items:center;color:#8b7c62;font-size:10px;writing-mode:vertical-rl;letter-spacing:3px;border:1px solid #c9bb9a;background:repeating-linear-gradient(0deg,var(--paper) 0 9px,#e6dbc3 9px 10px)}
+.port.r-銀,.port.r-金,.port.r-虹{background:var(--foil);padding:3px}.port.r-銀 img,.port.r-金 img,.port.r-虹 img{border-radius:3px;background:#f3ede0;mix-blend-mode:normal}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.who .nm{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .nm small{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
+.who .gk{font-size:11px;color:#cbbd9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .gk i{letter-spacing:.5px}
+.who .gk.none{color:var(--muted)}
+.popl{display:flex;align-items:center;gap:6px;font-size:12px}
+.pips{display:flex;gap:3px}
+.pips i{width:9px;height:9px;border-radius:50%;border:1px solid #8a7f6c}
+.pips i.on{background:#e8d9b5;border-color:#e8d9b5}
+.pips i.bon{background:#e8c56a;border-color:#e8c56a}
+.pill{font-size:10px;padding:1px 6px;border-radius:9px;background:#3a3026;color:#e8d9b5;white-space:nowrap}
+.pill.bad{background:#6b231b;color:#ffd5cc}.pill.fast{background:#2a4a5a;color:#cfe9f5}
+.pl.hit{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.dmg{position:absolute;left:18px;top:6px;font-size:30px;font-weight:900;color:#ff5a4a;text-shadow:0 2px 6px #000;animation:pop 1.2s forwards;pointer-events:none;z-index:5}
+.dmg.heal{color:#9fd08a}
+@keyframes pop{0%{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-8px) scale(1.3);opacity:1}100%{transform:translateY(-36px) scale(1);opacity:0}}
+.traces{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.traces small{font-size:9px;color:var(--muted)}
+.traces div{display:flex;gap:4px}
+.stamp{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid #c8443a;color:#d4574b;border-radius:50%;font-size:14px;font-weight:900;transform:rotate(-8deg);background:rgba(200,68,58,.08)}
+.stamp.sm{width:20px;height:20px;font-size:11px;border-width:1.5px;vertical-align:middle;margin-right:3px}
+.counts{font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+
+/* 生態の列 */
+.ecorow{display:flex;gap:5px;padding:0 12px 2px;justify-content:center}
+
+.ecorow .lbl{writing-mode:vertical-rl;font-size:10px;color:var(--muted);letter-spacing:2px;align-self:center}
+.ecorow.pickme .mc:not(.slot){animation:wig .5s infinite alternate}
+@keyframes wig{to{transform:rotate(2deg) translateY(-3px)}}
+
+/* 中央 */
+.field{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;overflow:hidden;align-items:center;gap:8px;padding:4px 12px}
+.ev{width:100%;max-width:340px;background:#0007;border:1px solid #ffffff22;border-radius:14px;padding:12px 16px;text-align:center}
+.ev.new{animation:rise .5s}
+.ev.dis{border-color:#c8443a;background:#3a0f0b99}
+.ev .k{font-size:11px;color:var(--muted);letter-spacing:2px}
+.ev .evi{font-size:34px;line-height:1;margin:6px 0 2px;color:#f1e4c6}
+.ev.dis .evi{color:#ff8f7f}
+.omen .ic{width:1.3em;height:1.3em;margin:0 2px}
+.pill .ic{width:1.1em;height:1.1em;margin-right:2px}
+.banner .ic{width:1.2em;height:1.2em}
+.ev .t{font-size:24px;font-weight:700;margin:2px 0}
+.ev .d{font-size:12px;color:#cbbd9c}
+.ev .r{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1a}
+.ev .r b{color:#ffcfa0}
+.omen{font-size:11px;color:#cbbd9c;text-align:center;line-height:1.6}
+.omen b{color:var(--paper);font-weight:700}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+
+/* 決戦の台 */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;width:100%;max-width:360px}
+.lane{display:flex;flex-direction:column;align-items:center;gap:0;position:relative;padding:4px 0 6px;border-radius:12px}
+.lane .lt{font-size:10px;color:var(--muted);text-align:center;margin-bottom:4px;white-space:nowrap}
+.lane .gap{height:30px;display:grid;place-items:center;position:relative;z-index:4}
+
+.lane.on{background:#ffffff10}
+.lane .res{font-size:13px;font-weight:900;padding:3px 9px;border-radius:8px;white-space:nowrap;animation:stampin .35s cubic-bezier(.2,1.6,.4,1)}
+.res.hit{background:#b3261e;color:#fff;box-shadow:0 2px 10px #000a}
+.res.block{background:var(--paper);color:var(--def);box-shadow:0 2px 10px #000a}
+.res.none{background:#0009;color:var(--muted);font-size:12px}
+@keyframes stampin{from{transform:scale(2);opacity:0}}
+.flipin{animation:flip .5s ease-out both}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.lunge-up{animation:lungeUp .45s ease-in-out}
+.lunge-dn{animation:lungeDn .45s ease-in-out}
+@keyframes lungeUp{50%{transform:translateY(-34px) scale(1.06)}}
+@keyframes lungeDn{50%{transform:translateY(34px) scale(1.06)}}
+.banner{font-size:13px;font-weight:700;background:#000b;border:1px solid #ffffff33;border-radius:20px;padding:4px 14px;animation:rise .3s}
+.blog{font-size:11px;color:#cbbd9c;text-align:center;line-height:1.5;max-width:340px;min-height:16px}
+.tcount{font-size:11px;color:var(--muted)}
+
+/* 手札 */
+.hand{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:12px 8px 2px;min-height:118px}
+.hand .empty{font-size:12px;color:var(--muted)}
+/* 情報欄 */
+#info{margin:0 10px;min-height:42px;background:#0006;border:1px solid #ffffff14;border-radius:10px;padding:6px 10px;font-size:11px;line-height:1.45;color:#e2d6bb;display:flex;gap:8px;align-items:center}
+#info .it{flex:1;min-width:0}
+#info b{color:var(--paper)}
+#info .k{font-size:10px;padding:0 5px;border-radius:4px;color:#fff;margin-right:4px}
+#info .k.atk{background:var(--atk)}#info .k.def{background:var(--def)}
+#info button{font-size:11px;padding:5px 8px;flex-shrink:0}
+
+/* 下のバー */
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar .msg{flex:1;font-size:12.5px;color:#e2d6bb;line-height:1.4}
+.bar .msg small{display:block;color:var(--muted);font-size:11px}
+
+/* カード(進化カード) */
+.tc{--w:84px;--ink:#1c1813;--pp:#f3ede0;position:relative;width:var(--w);height:calc(var(--w)*1.4);flex-shrink:0;box-sizing:border-box;container-type:inline-size;border-radius:calc(var(--w)*.055);padding:calc(var(--w)*.034);background:var(--fr);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 calc(var(--w)*.0045) rgba(28,24,19,.55);transform:rotate(var(--r,0deg));transition:transform .15s;color:var(--ink);touch-action:none;font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+.tc.atk{--fr:#c98a7e}.tc.def{--fr:#8ea5bd}
+.ty-y{--tc:#b07d22}.ty-g{--tc:#3f8355}.ty-p{--tc:#76589a}
+.tc .win{position:relative;height:100%;width:100%;min-width:0;display:flex;flex-direction:column;gap:2.4cqw}
+.tc .cart{flex:0 0 99cqw;border-radius:3.6cqw;overflow:hidden;position:relative;background-size:cover;background-position:center 42%;box-shadow:inset 0 0 0 .6cqw var(--ink)}
+.tc.mini .cart{flex:1 1 auto}
+.tc.hand .cart{flex-basis:94cqw}
+.tc .badge{position:absolute;left:50%;top:-.6cqw;transform:translateX(-50%);z-index:3;width:14cqw;height:14cqw;border-radius:50%;background:var(--pp);border:1.4cqw solid var(--fr);box-shadow:inset 0 0 0 .5cqw var(--ink),0 0 0 .45cqw rgba(28,24,19,.55);display:grid;place-items:center;color:var(--tc)}
+.tc.hand .badge{width:22cqw;height:22cqw;border-width:2cqw}
+.tc.mini .badge{width:30cqw;height:30cqw;border-width:2.6cqw;top:-1.5cqw}
+.tc .badge svg{width:66%;height:66%}
+.tc .cbox{position:relative;flex:1;min-height:0;min-width:0;z-index:2;background:var(--pp);border-radius:3cqw;box-shadow:0 0 0 .6cqw var(--ink);padding:3.2cqw 4.2cqw 2.6cqw;overflow:hidden}
+.tc .cbox>*:not(.speck){position:relative;z-index:2}
+.tc .nm{font-weight:900;font-size:7.4cqw;line-height:1.15;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .key{font-weight:700;font-size:5.2cqw;margin-top:1.4cqw;line-height:1.2;white-space:nowrap}
+.tc .key b{color:var(--tc)}
+.tc .eff{font-size:3.9cqw;line-height:1.45;margin-top:.8cqw;color:#3b342b}
+.tc .ft{display:flex;justify-content:space-between;align-items:center;gap:2cqw;margin-top:2cqw;padding-top:1.6cqw;border-top:.3cqw dotted #8f8676;font-family:"Space Mono","Zen Kaku Gothic New",monospace;font-size:3cqw;letter-spacing:.04em;color:#6d6455}
+.tc .ft span{display:flex;align-items:center;gap:.6cqw;white-space:nowrap}
+.tc .ft .ic{width:4cqw;height:4cqw}
+.tc.hand .nm{font-size:11cqw}.tc.hand .key{font-size:9.4cqw;margin-top:.6cqw}.tc.hand .cbox{padding:2.4cqw 3.6cqw}
+.tc.full .cbox{padding:3.6cqw 4.6cqw 3cqw}
+/* 紙の質感 */
+.speck{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.speck.d{mix-blend-mode:multiply;opacity:.42;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='3'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .2  0 0 0 0 .16  0 0 0 -18 7.55'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.speck.l{mix-blend-mode:screen;opacity:.55;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='1' seed='11'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 .96  0 0 0 -18 7.5'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.speck.g{mix-blend-mode:multiply;opacity:.35;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.tc .cbox .speck.d{opacity:.3}.tc .cbox .speck.l{opacity:.4}
+.tc.rare::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.45) 50%,transparent 62%);background-size:260% 100%;animation:foil 3.8s linear infinite;pointer-events:none;mix-blend-mode:overlay;z-index:4}
+@keyframes foil{from{background-position:160% 0}to{background-position:-60% 0}}
+.tc.sel{transform:translateY(-12px) rotate(0);box-shadow:0 0 0 2px #fff,0 0 16px var(--fr),0 10px 18px #000c;z-index:5}
+.tc.full.sel{transform:translateY(-6px)}
+.tc.dim{filter:grayscale(.75) brightness(.6)}
+.tc .rest{position:absolute;inset:0;background:#000a;border-radius:inherit;display:grid;place-items:center;color:#f0e4c8;font-size:15cqw;font-weight:700;letter-spacing:2px;z-index:6}
+.tc.focus{outline:2px solid #fff;outline-offset:2px}
+.rib{position:absolute;right:0;bottom:0;font-size:9cqw;font-weight:700;padding:1px 5px;border-top-left-radius:6px;color:var(--ink);z-index:2}
+.rib.銀{background:var(--silver)}.rib.金{background:var(--gold)}.rib.虹{background:linear-gradient(90deg,#ff9a9a,#ffe08a,#9affb2,#9ad7ff,#d09aff)}
+.cback{--w:46px;width:var(--w);height:calc(var(--w)*1.4);flex-shrink:0;box-sizing:border-box;border-radius:calc(var(--w)*.055);border:calc(var(--w)*.04) solid #8a7a5c;background:radial-gradient(circle at 50% 50%,#5a4a32 0 22%,transparent 23%),repeating-linear-gradient(45deg,#3a3024 0 5px,#2c241b 5px 10px);display:grid;place-items:center;color:#e8dcc0;font-size:calc(var(--w)*.24);font-weight:900;box-shadow:0 2px 6px #0009}
+.cslot{--w:46px;width:var(--w);height:calc(var(--w)*1.4);flex-shrink:0;box-sizing:border-box;border-radius:calc(var(--w)*.055);border:1.5px dashed #5a4e3c;display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center;padding:3px}
+.tic{width:1.3em;height:1.3em;vertical-align:-.3em;color:var(--tc)}
+.tic.in{background:#f3ede0;border-radius:50%;padding:2px;margin-right:3px;box-sizing:border-box;width:1.6em;height:1.6em;vertical-align:-.45em}
+.deal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ecorow.pickme .tc{animation:wig .5s infinite alternate}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em}
+.trace{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid #c8443a;border-radius:50%;background:rgba(200,68,58,.1);transform:rotate(-8deg)}
+.trace svg{width:22px;height:22px}
+.trace.sm{width:22px;height:22px;border-width:1.5px;vertical-align:middle;margin-right:3px}.trace.sm svg{width:16px;height:16px}
+.mrule{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px}
+.mrule span{display:flex;align-items:center;gap:4px;background:#0005;border-radius:8px;padding:4px 8px}
+/* モーダル */
+#modal:empty{display:none}
+.ov{position:fixed;inset:0;background:#000c;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#231e17;border:1px solid #5a4e3c;border-radius:16px;width:100%;max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.box h3{margin:0;font-size:18px}.box .sub{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.box .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.det{display:flex;gap:12px;align-items:flex-start}
+.det .art{width:42%;max-width:170px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--paper)}
+.det .art img{width:100%;height:100%;object-fit:cover}
+.det dl{margin:0;display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0;flex:1}
+.det dt{font-size:11px;color:var(--muted)}.det dd{margin:0;line-height:1.45}
+.kindtag{display:inline-block;font-size:11px;color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px}
+.kindtag.atk{background:var(--atk)}.kindtag.def{background:var(--def)}
+.res-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:10px;background:#0005}
+.res-row b{font-size:15px}.res-row .v{font-size:24px;font-weight:900;grid-row:span 2}
+.res-row.ng .v{color:#ff6a5a}.res-row.ok .v{color:#9fd08a}.res-row.ev .v{color:#e8d9b5}
+.res-row small{font-size:11.5px;color:#cbbd9c}
+.rules p{font-size:13px;margin:0 0 8px;line-height:1.7}
+.glist{display:flex;gap:8px;flex-wrap:wrap}.glist button{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;padding:6px;font-size:11px}.glist img{width:72px;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+.log{font-size:12px;display:flex;flex-direction:column;gap:3px;max-height:40dvh;overflow:auto}.log .hl{opacity:.75;padding-left:10px}
+.namefield{display:flex;gap:8px;align-items:center}
+.namefield input{flex:1;font:inherit;font-size:20px;font-weight:700;background:var(--paper);color:var(--ink);border:none;border-radius:10px;padding:10px 12px;min-width:0}
+.namefield button{font-size:12px}
+
+/* タイトル・誕生 */
+.title{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.title h1{font-size:46px;line-height:1.15;margin:0;letter-spacing:4px}
+.title p{color:var(--muted);margin:0 0 20px}
+.setup{flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 14px;overflow:auto}
+.setup h2{margin:6px 0 0;font-size:22px;text-align:center}
+.setup .sub{margin:0;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+.setup label{font-size:12px;color:var(--muted)}
+
+/* 学名の演出 */
+#fx:empty{display:none}
+.fx{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:fxin .35s}
+@keyframes fxin{from{opacity:0}}
+.fx .pre{position:absolute;top:16%;font-size:14px;color:#cbbd9c;letter-spacing:4px;animation:fade 1s}
+@keyframes fade{from{opacity:0}}
+.fx .slip{position:absolute;left:50%;top:50%;font-size:17px;font-weight:700;color:var(--ink);background:var(--paper);padding:6px 12px;border-radius:4px;box-shadow:0 0 18px var(--glow);transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rot));animation:gather 1.5s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes gather{0%{opacity:0;transform:translate(calc(-50% + var(--x)*1.4),calc(-50% + var(--y)*1.4)) rotate(var(--rot)) scale(.6)}25%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rot)) scale(1)}55%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rot)) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}}
+.fx .flash{position:absolute;inset:0;background:#fff;animation:flash .7s forwards;pointer-events:none;z-index:6}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.fx.shake{animation:fxshake .5s}
+@keyframes fxshake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.fx .aura{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);pointer-events:none;opacity:0;animation:auraIn 1s .1s forwards}
+@keyframes auraIn{to{opacity:1}}
+.aura.銀{background:radial-gradient(circle,rgba(220,228,235,.45) 0,rgba(160,170,180,.12) 18%,transparent 40%)}
+.aura.金{background:repeating-conic-gradient(from 0deg,rgba(255,210,90,.28) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:auraIn 1s .1s forwards,spin 24s linear infinite}
+.aura.虹{background:conic-gradient(#ff6b6b,#ffd56b,#7dff9a,#6bd5ff,#b76bff,#ff6bd5,#ff6b6b);-webkit-mask:radial-gradient(circle,#000 0,transparent 40%);mask:radial-gradient(circle,#000 0,transparent 40%);filter:blur(6px);animation:auraIn 1s .1s forwards,spin 9s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fx .print{position:relative;z-index:3;width:min(66vw,290px);background:var(--foil);padding:min(1.7vw,7.5px);border-radius:12px;overflow:hidden;box-shadow:0 14px 50px #000;animation:slam .6s cubic-bezier(.2,1.5,.4,1) both}
+.print.r-銀,.port.r-銀{--foil:linear-gradient(135deg,#f4f6f8,#9aa3ac 25%,#ffffff 45%,#7f8891 65%,#e1e6ea 85%,#8d969f)}
+.print.r-金,.port.r-金{--foil:linear-gradient(135deg,#fff0b0,#c8952c 22%,#fff6cf 44%,#a8741a 64%,#efcd6a 84%,#9e6b12)}
+.print.r-虹,.port.r-虹{--foil:linear-gradient(135deg,#ffc6dc,#ffe7a1 18%,#b6f3c6 36%,#a6dcff 54%,#d0b6ff 72%,#ffc2df 88%,#bdf0ff)}
+.print.r-金{box-shadow:0 0 40px #d4ad3a99,0 14px 50px #000}.print.r-虹{box-shadow:0 0 60px #b28dffcc,0 14px 50px #000}
+@keyframes slam{0%{transform:scale(1.8);opacity:0}60%{transform:scale(.96);opacity:1}100%{transform:scale(1)}}
+.print .im{position:relative;aspect-ratio:92/110;background:#f3ede0;border-radius:6px 6px 0 0;overflow:hidden}
+.print .im img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;mix-blend-mode:multiply;animation:roll 1.5s .25s cubic-bezier(.5,0,.3,1) both,ink 1.9s .25s both}
+@keyframes roll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ink{0%{filter:contrast(2.5) brightness(1.8) grayscale(1)}70%{filter:contrast(1.2) brightness(1.05) grayscale(.2)}100%{filter:none}}
+.print .im::after{content:"";position:absolute;left:0;right:0;height:14px;top:0;background:linear-gradient(#0000,#0003,#0000);animation:roller 1.5s .25s cubic-bezier(.5,0,.3,1) both}
+@keyframes roller{from{top:0;opacity:1}95%{opacity:1}to{top:100%;opacity:0}}
+.print .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);transform:translateX(-120%);animation:shine 1.1s 1.8s ease-in-out forwards;pointer-events:none}
+@keyframes shine{to{transform:translateX(120%)}}
+.print .lb{padding:8px 12px 12px;color:#1c1813;display:flex;flex-direction:column-reverse;align-items:center;gap:0;background:#f3ede0;border-radius:0 0 6px 6px}
+.print .lat{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:.5px;font-size:17px;min-height:1.3em;color:#5d554a}
+.print .ja{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;font-size:25px;font-weight:800;letter-spacing:.2em;padding-left:.2em;opacity:0}
+.print .ja.on{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+.print .rk{display:none;position:absolute;right:10px;bottom:12px;font-size:11px;padding:2px 8px;border-radius:9px;font-weight:700;opacity:0}
+.print .rk.on{animation:fade .4s forwards;opacity:1}
+.rk.銀{background:var(--silver);color:var(--ink)}.rk.金{background:var(--gold);color:var(--ink)}.rk.虹{background:linear-gradient(90deg,#ff9a9a,#ffe08a,#9affb2,#9ad7ff,#d09aff);color:var(--ink)}
+.fx .cap{position:relative;z-index:3;margin-top:16px;text-align:center;color:var(--paper);opacity:0;max-width:86%}
+.fx .cap.on{animation:rise .6s forwards;opacity:1}
+.fx .cap b{font-size:16px;display:block}.fx .cap span{font-size:12.5px;color:#d8ccb0;display:block;margin-top:6px;line-height:1.6}
+.fx .tap{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));font-size:12px;color:var(--muted);opacity:0}
+.fx .tap.on{animation:blink 1.6s infinite;opacity:1}
+@keyframes blink{50%{opacity:.35}}
+.fx .pt{position:absolute;left:50%;top:44%;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);z-index:2;animation:burst 1.4s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes burst{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y)));opacity:0}}
+
+[data-card]{touch-action:none}
+@media (max-height:760px){
+ .pl{padding:3px 12px}.port{width:40px;height:53px}.who .nm{font-size:15px}
+ .lane .gap{height:26px}.lane{padding:2px 0 4px}
+ .hand{min-height:100px;padding-top:10px}
+ #info{min-height:36px;padding:4px 9px;font-size:10.5px}
+ .bar{padding-top:6px}.ev{padding:9px 14px}.ev .t{font-size:21px}
+}
+.roomcode{font-family:"Space Mono",monospace;font-size:34px;letter-spacing:.3em;padding:6px 14px 6px 22px;border:1.5px dashed #6b5e48;border-radius:12px;color:var(--paper);margin:6px 0}
+.conn{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#9fd08a;white-space:nowrap}
+.conn i{width:7px;height:7px;border-radius:50%;background:#7fcf6a}
+.conn.off{color:#ff8f7f}.conn.off i{background:#e0574a;animation:blink 1s infinite}
+.title .sub{color:var(--muted);font-size:13px;margin:0}
+.title button{min-width:220px}
+#toast:empty{display:none}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:30;background:#000d;border:1px solid #ffffff33;border-radius:14px;padding:12px 16px;font-size:14px;max-width:86%;text-align:center;animation:rise .3s;pointer-events:none}
+</style></head><body><div id="app"></div><div id="modal"></div><div id="fx"></div><div id="toast"></div>
+<script>
+/* ===== 頂点への進化 v2 エンジン(DOMなし) ===== */
+const R=()=>Math.random();
+const pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hasAny=(a,b)=>a.some(x=>b.includes(x));
+
+const START_POP=6,MAXPOP=8,ECO=5,HAND=3,ROUNDS=5,DISASTER_ROUND=3,BATTLE_BONUS=2,MAXTURN=6,REST=1;
+
+/* 進化カード: A=攻め D=守り */
+const A=(id,name,traits,pierce,eff,env,model,rare)=>({id,name,kind:'atk',traits,pierce,eff,env,model,rare:!!rare});
+const D=(id,name,traits,eff,env,model,rare)=>({id,name,kind:'def',traits,pierce:[],eff,env,model,rare:!!rare});
+const CARDS=[
+ A('bone','骨砕きの顎',['顎','大きな体'],['硬い体','大きな体'],'p3',['獲物不足'],'ティラノサウルス',1),
+ A('saw','鋸の歯',['牙'],['大きな体','柔らかい体'],'chip',['灼熱'],'ホオジロザメ'),
+ A('armorjaw','甲冑の顎',['顎','硬い体'],['硬い体'],'guard1',[],'ダンクルオステウス',1),
+ A('fang','鋭い牙',['牙'],['大きな体','分厚い脂肪'],'p3',['寒冷'],'スミロドン'),
+ A('deathroll','デスロール',['顎'],['大きな体','分厚い脂肪'],'rend',['獲物不足'],'イリエワニ'),
+ A('long','ロングボディ',['締めつけ'],['大きな体'],'stunP',['灼熱'],'ティタノボア'),
+ A('team','チームハンティング',['群れ'],['大きな体','素早い'],'chip',[],'オオカミ',1),
+ A('sonic','音速の打撃',['打撃'],['硬い体'],'fast',['灼熱'],'シャコ',1),
+ A('dive','最速の急降下',['鉤爪','飛翔'],['飛翔','素早い'],'fast',['洪水','地震'],'ハヤブサ'),
+ A('mantis','捕獲の鎌',['鎌'],['飛翔','素早い'],'fast',[],'カマキリ',1),
+ A('scatter','群れ崩し',['知能'],['群れ','大きな体'],'p3',['寒冷'],'シャチ'),
+ A('wave','波起こし',['知能'],[],'wave',['寒冷'],'シャチ'),
+ A('learn','学習',['知能'],[],'learn',['獲物不足'],'ハシボソガラス'),
+ A('neuro','神経毒腺',['毒'],['素早い'],'poisonP',['寒冷'],'キングコブラ'),
+ A('wasp','支配の毒針',['毒','寄生'],['硬い体'],'stunP',[],'エメラルドゴキブリバチ'),
+ A('gulp','伸びる胃袋',['丸呑み'],['柔らかい体'],'heal',['獲物不足'],'オニボウズギス'),
+ A('lure','光る擬餌',['待ち伏せ','発光'],['見えにくい','潜む'],'',['暗闇'],'チョウチンアンコウ'),
+ A('elec','電気信号探知',['電気感知'],['潜む','動かない','目くらまし'],'peekP',['洪水'],'シュモクザメ'),
+ A('heat','熱探知',['熱感知'],['見えにくい','動かない'],'',['暗闇'],'ガラガラヘビ'),
+ A('echo','エコロケーション',['音感知'],['見えにくい','潜む'],'peekB',['暗闇'],'ハンドウイルカ'),
+ A('shock','電撃',['電気'],['潜む','見えにくい'],'stunP',['酸欠'],'デンキウナギ'),
+ A('smell','鋭い嗅覚',['嗅覚'],['潜む','動かない'],'',['寒冷'],'ホッキョクグマ'),
+ A('silk','粘着質の糸',['罠'],['飛翔','素早い'],'stunP',['暗闇'],'ナガコガネグモ'),
+ A('antlion','砂地獄',['罠','潜む'],['素早い'],'antiFast',['渇水','獲物不足'],'アリジゴク',1),
+ D('club','棍棒の尾',['硬い体','大きな体'],'ctrAlways',['地震'],'アンキロサウルス'),
+ D('iron','鉄の鱗',['硬い体'],'cap1',['酸欠','灼熱'],'ウロコフネタマガイ'),
+ D('bomb','高温の噴射',['化学防御'],'',['灼熱'],'ミイデラゴミムシ'),
+ D('slime','粘液',['粘液','柔らかい体'],'ctr2',['酸欠','獲物不足'],'ヌタウナギ',1),
+ D('autotomy','自切',['自切'],'',['灼熱'],'トカゲ'),
+ D('playdead','死んだふり',['動かない'],'healB',['暗闇'],'シシバナヘビ'),
+ D('dark','闇に溶ける体',['見えにくい'],'',['暗闇'],'深海魚'),
+ D('counter','カウンターイルミネーション',['見えにくい','発光'],'',['暗闇'],'ホタルイカ'),
+ D('curl','丸くなる',['硬い体'],'cap1',['地震'],'三葉虫'),
+ D('giant','巨体',['大きな体'],'ctr1',['寒冷'],'パラケラテリウム'),
+ D('fat','厚い脂肪',['分厚い脂肪'],'cap1',['寒冷'],'セイウチ'),
+ D('quill','棘',['棘'],'',['寒冷'],'ヤマアラシ'),
+ D('frog','毒と警告色',['毒','警告色'],'poisonB',['洪水'],'コバルトヤドクガエル'),
+ D('stolen','奪った毒',['毒','毒耐性'],'',['洪水'],'ヤマカガシ'),
+ D('school','群れ',['群れ'],'cap1',['寒冷'],'マイワシ'),
+ D('hop','跳躍',['素早い','小さな体'],'hop',['渇水'],'カンガルーネズミ',1),
+ D('sprint','俊足',['素早い'],'',['獲物不足'],'プロングホーン'),
+ D('burrow','穴掘り',['潜む'],'',['酸欠','噴火','隕石'],'ハダカデバネズミ'),
+ D('sand','砂に潜る',['潜む','見えにくい'],'ctr1',['灼熱'],'ヒラメ'),
+ D('glass','透明な体',['見えにくい'],'',['洪水'],'アマガエルモドキ'),
+ D('leaf','擬態',['見えにくい'],'',['獲物不足'],'コノハムシ'),
+ D('glowslime','発光粘液',['目くらまし','発光'],'dazzleB',['酸欠'],'コウモリダコ'),
+ D('crypto','クリプトビオシス',['小さな体'],'crypto',['ALL'],'クマムシ'),
+ D('fly','飛翔',['飛翔'],'',['洪水','地震'],'鳥類'),
+];
+/* 型: 攻め 力(ねじ伏せる)→堅(耐える) / 速(追いつく)→逃(逃げる) / 感(見つける)→隠(隠れる) */
+const CAT={bone:'力',saw:'力',armorjaw:'力',fang:'力',deathroll:'力',long:'力',sonic:'力',gulp:'力',
+ team:'速',dive:'速',mantis:'速',scatter:'速',silk:'速',antlion:'速',wasp:'速',neuro:'速',
+ wave:'感',learn:'感',lure:'感',elec:'感',heat:'感',echo:'感',shock:'感',smell:'感',
+ club:'堅',iron:'堅',bomb:'堅',curl:'堅',giant:'堅',fat:'堅',quill:'堅',frog:'堅',stolen:'堅',
+ autotomy:'逃',school:'逃',hop:'逃',sprint:'逃',glowslime:'逃',fly:'逃',slime:'逃',
+ playdead:'隠',dark:'隠',counter:'隠',burrow:'隠',sand:'隠',glass:'隠',leaf:'隠',crypto:'隠'};
+const PAIR={力:'堅',速:'逃',感:'隠'};
+const CATN={力:'ねじ伏せる',速:'追いつく',感:'見つける',堅:'耐える',逃:'逃げる',隠:'隠れる'};
+CARDS.forEach(c=>{c.cat=CAT[c.id];if(!c.cat)throw new Error('no cat '+c.id)});
+const C={};CARDS.forEach(c=>{c.base=c.id;C[c.id]=c});
+CARDS.filter(c=>!c.rare).forEach(c=>{const k={...c,id:c.id+'~2',base:c.id};C[k.id]=k});
+
+const EFF={
+ p3:'破ったら3',chip:'防がれても1通る',fast:'素早い一撃。先に当たる',rend:'破ったら、その守りカードは次のターン使えない',guard1:'出したターン、受けるダメージ−1',antiFast:'出したターン、相手は先手を取れない',
+ heal:'破ったら自分+1',wave:'守りの効果を消し、防がれても1通る',learn:'相手が前のターンに出した守りの型も破る',
+ poisonP:'破ったら相手は毒',stunP:'破ったら相手はすくむ',peekP:'破ったら、のぞき見',peekB:'防がれても、のぞき見',
+ ctrAlways:'防いでも破られても反撃1',cap1:'破られても受けるのは1まで',ctr1:'防いだら反撃1',ctr2:'防いだら反撃2',
+ healB:'防いだら自分+1',poisonB:'防いだら相手は毒',dazzleB:'防いだら相手は目くらみ',crypto:'必ず破られるが、受けるのは1まで',hop:'防いだら反撃1。破られても受けるのは1まで'
+};
+/* 体に出る特徴 → 痕跡 */
+const TRACE={顎:'噛',牙:'牙',鉤爪:'爪',大きな体:'足',鎌:'鎌',締めつけ:'這',飛翔:'羽',群れ:'群',打撃:'砕'};
+const TRACE_N={顎:'噛み跡',牙:'牙の跡',鉤爪:'爪痕',大きな体:'大きな足跡',鎌:'切り裂き跡',締めつけ:'這った跡',飛翔:'抜け羽',群れ:'群れの足跡',打撃:'砕けた殻'};
+const traceOf=c=>c.kind==='atk'?(c.traits.find(t=>TRACE[t])||null):null;
+
+/* 学名 */
+const G=(id,latin,name,rar,conds,eff,model)=>({id,latin,name,rar,conds,eff,model});
+const GAKU=[
+ G('g1','Selenodromus','月夜の疾群','銀',['群れ','素早い'],'先手を取ったターン、攻めのダメージ+1','リカオン'),
+ G('g2','Deleognathus','誘いの顎','銀',['待ち伏せ','顎'],'攻めを防いだら反撃2','ワニガメ'),
+ G('g3','Agelonyx','群爪の王','銀',['群れ','鉤爪'],'破ったら相手はすくむ','ディノニクス'),
+ G('g4','Phrourosaurus','生きた要塞','銀',['大きな体','硬い体'],'一度に受けるのは2まで','グリプトドン'),
+ G('g5','Semeiotoxa','死の彩り','銀',['毒','警告色'],'守りを破られたら、相手は毒','ヒョウモンダコ'),
+ G('g6','Thanatotrophus','腐臭の空','銀',['嗅覚','飛翔'],'相手が減ったターン、自分+1(2回まで)','アフリカハゲコウ'),
+ G('g7','Bathylychnus','深淵の灯','銀',['発光','牙'],'防がれても相手は目くらみ','ホウライエソ'),
+ G('g8','Cryptothyra','隠し扉','銀',['潜む','罠'],'1ターン目の攻めは必ず破る','トタテグモ'),
+ G('g9','Chionotus','雪の聞き耳','銀',['音感知','分厚い脂肪'],'決戦の始めに、のぞき見','ホッキョクギツネ'),
+ G('g10','Melanoskia','影喰い','銀',['見えにくい','顎'],'破ったら自分+1','ダルマザメ'),
+ G('g11','Anemodon','疾風の牙','銀',['素早い','牙'],'破ったらさらに1','チーター'),
+ G('g12','Thermoplocus','熱を読む蔓','銀',['熱感知','締めつけ'],'「隠れる」守りも破る','エメラルドツリーボア'),
+ G('g13','Hypogeoregina','地底の女王','銀',['潜む','群れ'],'個体数が相手より少ないとき、受けるダメージ−1','ハキリアリの女王'),
+ G('g14','Aerotomus','空の刃','銀',['飛翔','鉤爪'],'攻めがいつも先に当たる','オオタカ'),
+ G('g15','Chelonoclastes','甲羅割り','銀',['顎','大きな体'],'「耐える」守りの効果を消す','イタチザメ'),
+ G('g16','Ophiophonus','毒蛇喰らい','銀',['毒','毒耐性'],'毒を受けない。毒の攻めは防がれても1通る','ミツアナグマ'),
+ G('g17','Electroscopus','電眼の毒爪','銀',['電気感知','毒'],'決戦中1回、のぞき見','カモノハシ'),
+ G('g18','Siopeptera','静寂の翼','銀',['飛翔','音感知'],'相手の反撃を受けない','メンフクロウ'),
+ G('g19','Haimodines','血の渦','銀',['牙','群れ'],'相手が毒のとき、攻めは必ず破る','ピラニア'),
+ G('g20','Anthophonus','花の暗殺者','銀',['見えにくい','毒'],'「逃げる」守りも破る','ハナグモ'),
+ G('g21','Drepanogigas','大鎌の巨人','金',['鎌','大きな体','分厚い脂肪'],'守りで防いだら反撃1','テリジノサウルス'),
+ G('g22','Astrapoplex','閃撃','金',['打撃','素早い','毒耐性'],'破ったら相手はすくむ','ヘビクイワシ'),
+ G('g23','Noarchus','泡網の軍師','金',['知能','群れ','丸呑み'],'決戦の1ターン目、相手は目くらみ','ザトウクジラ'),
+ G('g24','Siderochiton','剛柔の鎧','金',['硬い体','柔らかい体','動かない'],'破られても受けるのは1まで','ダイオウグソクムシ'),
+ G('g25','Toxolicnus','毒の揺り籠','金',['毒','寄生','飛翔'],'破ったら相手は毒とすくみ','オオベッコウバチ'),
+ G('g26','Keraunophorus','雷を纏う眼','金',['電気','電気感知','潜む'],'自分の攻めが防がれたら相手はすくむ','デンキナマズ'),
+ G('g27','Echopteryx','響きの翼','金',['音感知','飛翔','小さな体'],'決戦の毎ターン、伏せカードを1枚のぞく','キクガシラコウモリ'),
+ G('g28','Megalothera','巨獣狩り','金',['牙','大きな体','群れ'],'相手に「大きな体」があれば、攻めのダメージ+1','ホラアナライオン'),
+ G('g29','Chionophasma','雪の幽霊','金',['見えにくい','素早い','分厚い脂肪'],'のぞき見と目くらみを受けない','ユキヒョウ'),
+ G('g30','Polyacanthion','不動の千本棘','金',['棘','動かない','警告色'],'守りで防いだら反撃2','ヤマアラシ'),
+ G('g31','Pyrhaema','灼ける血','金',['化学防御','硬い体','小さな体'],'顎・丸呑みの攻めに破られたら、相手は毒','ツチハンミョウ'),
+ G('g32','Photobrachion','眩光の腕','金',['目くらまし','発光','鉤爪'],'守りで防いだら相手は目くらみ','ダナダコイカ'),
+ G('g33','Aphthartus','不滅の小獣','金',['小さな体','動かない','硬い体'],'個体数が0になるダメージを1回だけ無効','カブトエビ'),
+ G('g34','Tyrannoclastes','暴君','虹',['顎','大きな体','嗅覚','牙'],'攻めのダメージ+1','ギガノトサウルス'),
+ G('g35','Thalassognathus','顎門の海竜','虹',['顎','丸呑み','素早い','大きな体'],'相手の学名の効果を打ち消す','モササウルス'),
+ G('g36','Thalassarchus','海の皇','虹',['知能','音感知','大きな体','牙'],'決戦の始めに、伏せカードを2枚のぞく','リヴィアタン'),
+ G('g37','Toxodrakon','毒の竜王','虹',['毒','待ち伏せ','嗅覚','牙'],'破ったら相手は毒(3ターン)','メガラニア'),
+ G('g38','Histiorex','大河の帆王','虹',['潜む','牙','大きな体','待ち伏せ'],'「隠れる」守りに防がれても1通る','スピノサウルス'),
+ G('g39','Uranoskia','天空の巨影','虹',['飛翔','鉤爪','大きな体','素早い'],'「逃げる」以外の守りに防がれても1通る','ハルパゴルニスワシ'),
+ G('g40','Omnivenator','万象の捕食者','虹',['顎','鉤爪','毒','飛翔'],'攻めのダメージ+1。毒とすくみを受けない','架空の頂点捕食者'),
+];
+const GK={};GAKU.forEach(g=>GK[g.id]=g);
+const RANK={銀:1,金:2,虹:3};
+
+/* 環境 */
+const ENVS=['寒冷','灼熱','渇水','洪水','暗闇','獲物不足','穏やか'];
+const ENV_W={寒冷:3,灼熱:3,渇水:2,洪水:2,暗闇:2,獲物不足:2,穏やか:1.5};
+const ENV_INFO={
+ 寒冷:{ic:'❄️',ev:'冬が来た',d:'凍える風が吹き下ろす'},
+ 灼熱:{ic:'🔥',ev:'焼けつく夏',d:'日差しが大地を焼く'},
+ 渇水:{ic:'🏜️',ev:'乾季',d:'水場が干上がった'},
+ 洪水:{ic:'🌊',ev:'雨季',d:'川があふれ、低地が沈んだ'},
+ 暗闇:{ic:'🌑',ev:'長い夜',d:'光の届かない日々が続く'},
+ 獲物不足:{ic:'🦴',ev:'獲物の大移動',d:'群れが去り、獲物が消えた'},
+ 穏やか:{ic:'🌿',ev:'実りの季節',d:'穏やかな日々。数を増やすとき'},
+};
+const DISASTERS={
+ 噴火:{ic:'🌋',ev:'大噴火',d:'火山灰が空を覆った'},
+ 隕石:{ic:'☄️',ev:'隕石の衝突',d:'空が燃え、大地が揺れた'},
+ 地震:{ic:'💥',ev:'大地震',d:'大地が裂け、巣が崩れた'},
+ 酸欠:{ic:'🫧',ev:'海の酸欠',d:'水の中の酸素が尽きた'},
+};
+function pickEnv(exclude){const pool=ENVS.filter(e=>e!==exclude);const tot=pool.reduce((s,e)=>s+ENV_W[e],0);let r=R()*tot;for(const e of pool){r-=ENV_W[e];if(r<=0)return e}return pool[0]}
+const strongIn=(c,tag)=>c.env.includes(tag)||c.env.includes('ALL');
+
+/* ===== 状態 ===== */
+function newPlayer(name,cpu){return{name,cpu,pop:START_POP,eco:[],hand:[],fossils:[],gaku:null,gakuSeen:[]}}
+function newGame(){
+  const S={round:0,deck:shuffle(Object.keys(C)),me:newPlayer('あなた',false),cpu:newPlayer('Claude',true),phase:'setup',log:[]};
+  S.disaster=pick(Object.keys(DISASTERS));
+  const others=Object.keys(DISASTERS).filter(x=>x!==S.disaster);
+  S.disasterOmen=shuffle([S.disaster,pick(others)]);
+  S.env='穏やか';
+  S.nextEnv=pickEnv('穏やか');S.envOmen=shuffle([S.nextEnv,pickEnv(S.nextEnv)]);
+  S.deal=[];for(let i=0;i<5;i++)S.deal.push(S.deck.pop());
+  const cd=[];for(let i=0;i<5;i++)cd.push(S.deck.pop());
+  cpuSetup(S,S.cpu,cd);
+  return S;
+}
+function draw3(S){
+  const o=[];for(let i=0;i<3&&S.deck.length;i++)o.push(S.deck.pop());
+  if(o.length&&!o.some(id=>C[id].kind==='def')){for(let i=0;i<S.deck.length;i++){if(C[S.deck[i]].kind==='def'){const d=S.deck[i];S.deck[i]=o[o.length-1];o[o.length-1]=d;break}}}
+  return o;
+}
+function returnToDeck(S,ids){ids.forEach(id=>S.deck.unshift(id))}
+
+/* 学名 */
+function traitMatch(eco,need){
+  const cards=eco.map(id=>C[id].traits);const used=cards.map(()=>false);
+  const go=i=>{if(i===need.length)return true;for(let k=0;k<cards.length;k++){if(!used[k]&&cards[k].includes(need[i])){used[k]=true;if(go(i+1))return true;used[k]=false}}return false};
+  return go(0);
+}
+const gakuFormed=P=>GAKU.filter(g=>traitMatch(P.eco,g.conds));
+function hintFor(P,cid){const have=new Set(gakuFormed(P).map(g=>g.id));let best='';for(const g of gakuFormed({eco:[...P.eco,cid]})){if(!have.has(g.id)&&(!best||RANK[g.rar]>RANK[best]))best=g.rar}return best}
+/* 学名の更新。戻り値: {lost, fresh:[ids]} */
+function refreshGaku(P){
+  const f=gakuFormed(P);const res={lost:null,fresh:[]};
+  if(P.gaku&&!f.some(g=>g.id===P.gaku)){res.lost=P.gaku;P.gaku=null}
+  for(const g of f)if(!P.gakuSeen.includes(g.id)){P.gakuSeen.push(g.id);res.fresh.push(g.id)}
+  if(!P.gaku&&f.length){P.gaku=f.sort((a,b)=>RANK[b.rar]-RANK[a.rar])[0].id}
+  return res;
+}
+const traces=P=>P.eco.map(id=>traceOf(C[id])).filter(Boolean);
+
+/* ===== 準備ラウンド ===== */
+function beginRound(S){
+  S.round++;
+  if(S.round===DISASTER_ROUND){S.event={type:'disaster',tag:S.disaster}}
+  else{S.env=S.nextEnv;S.event={type:'env',tag:S.env};
+    if(S.round<ROUNDS){S.nextEnv=pickEnv(S.env);S.envOmen=shuffle([S.nextEnv,pickEnv(S.nextEnv)])}}
+  S.adopted=false;
+}
+function nextOmen(S){const nr=S.round+1;if(nr>ROUNDS)return null;return nr===DISASTER_ROUND?{type:'disaster',tags:S.disasterOmen}:{type:'env',tags:S.envOmen}}
+function selection(S,P){
+  const ev=S.event;const tag=ev.tag;
+  const ok=P.eco.some(id=>strongIn(C[id],tag));
+  let d=0;
+  if(ev.type==='disaster')d=ok?0:-2;
+  else if(tag==='穏やか')d=1;
+  else d=ok?0:-1;
+  P.pop=Math.max(0,Math.min(MAXPOP,P.pop+d));
+  return{ok,d};
+}
+
+/* ===== CPU(準備) ===== */
+function cardScore(S,P,c,envNow,envNext){
+  let s=R()*.5;
+  const tags=[envNow,...(envNext||[])].filter(Boolean);
+  if(!P.eco.some(id=>tags.some(t=>strongIn(C[id],t))))tags.forEach(t=>{if(strongIn(c,t))s+=1.6});
+  if(S.round<DISASTER_ROUND&&strongIn(c,S.disaster))s+=.8;
+  const atk=P.eco.filter(id=>C[id].kind==='atk').length,def=P.eco.length-atk;
+  if(c.kind==='atk')s+=atk<3?1.4:.5;else s+=def<2?1.4:.5;
+  s+=.4+(c.eff?.4:0)+(c.rare?.8:0);
+  for(const g of GAKU){const need=g.conds;if(!need.some(t=>c.traits.includes(t)))continue;
+    const T=[...P.eco,c.id];if(traitMatch(T,need)&&!traitMatch(P.eco,need))s+=1.2*RANK[g.rar];
+    else{const miss=need.filter(t=>!P.eco.some(id=>C[id].traits.includes(t)));if(miss.length<=2&&miss.some(t=>c.traits.includes(t)))s+=.3*RANK[g.rar]}}
+  return s;
+}
+function cpuSetup(S,P,dealt){
+  const sc=dealt.map(id=>({id,s:cardScore(S,P,C[id],null,S.envOmen)})).sort((a,b)=>b.s-a.s);
+  P.eco=[sc[0].id,sc[1].id];P.hand=sc.slice(2).map(x=>x.id);refreshGaku(P);
+}
+function cpuEvolve(S,P){
+  const o=draw3(S);if(!o.length)return;
+  const envNext=S.round<ROUNDS?(S.round+1===DISASTER_ROUND?S.disasterOmen:S.envOmen):[];
+  const now=S.event.tag;
+  const sc=o.map(id=>({id,s:cardScore(S,P,C[id],now,envNext)})).sort((a,b)=>b.s-a.s);
+  const best=sc[0].id;returnToDeck(S,o.filter(x=>x!==best));
+  P.hand.push(best);
+  const hs=P.hand.map(id=>({id,s:cardScore(S,P,C[id],now,envNext)})).sort((a,b)=>b.s-a.s);
+  const h=hs[0];
+  if(P.eco.length<ECO){P.eco.push(h.id);P.hand=P.hand.filter(x=>x!==h.id)}
+  else{const es=P.eco.map(id=>({id,s:cardScore(S,{...P,eco:P.eco.filter(x=>x!==id)},C[id],now,envNext)})).sort((a,b)=>a.s-b.s);
+    if(h.s>es[0].s+.6){P.eco=P.eco.filter(x=>x!==es[0].id);P.fossils.push(es[0].id);P.eco.push(h.id);P.hand=P.hand.filter(x=>x!==h.id)}}
+  while(P.hand.length>HAND){const w=P.hand.map(id=>({id,s:cardScore(S,P,C[id],now,envNext)})).sort((a,b)=>a.s-b.s)[0];P.hand=P.hand.filter(x=>x!==w.id);P.fossils.push(w.id)}
+  refreshGaku(P);
+}
+
+/* ===== 決戦 =====
+ 毎ターン、攻め1枚と守り1枚を伏せて同時に出す。
+ 自分の攻めは相手の守りに、相手の攻めは自分の守りに当たる。
+ 出したカードは次のターン休み。素早い方が先に当たり、相手が倒れたら相手の攻めは届かない。 */
+function side(P){return{P,pop:P.pop+BATTLE_BONUS,cool:{},known:[],gaku:P.gaku?GK[P.gaku]:null,gon:!!P.gaku,
+  poison:0,stun:false,stunNow:false,dazzle:false,prevDef:null,scav:0,immortal:false,peekUsed:false,_in:0,_heal:0,cur:null}}
+const has=(s,id)=>s.gon&&s.gaku&&s.gaku.id===id;
+const ready=(s,id,t)=>(s.cool[id]||0)<=t;
+function canAtk(s,t){if(s.stunNow)return[];return s.P.eco.filter(id=>C[id].kind==='atk'&&ready(s,id,t))}
+function canDef(s,t){return s.P.eco.filter(id=>C[id].kind==='def'&&ready(s,id,t))}
+const hasFast=s=>s.P.eco.some(id=>C[id].traits.includes('素早い'));
+function prio(s,p,o,po){
+  if(po&&po.a&&po.a.eff==='antiFast')return 0;
+  let v=hasFast(s)?1:0;
+  if(p.a&&(p.a.eff==='fast'||has(s,'g14')))v++;
+  return v;
+}
+function startBattle(S){
+  const a=side(S.me),b=side(S.cpu);
+  const L=[];
+  if(has(a,'g35')&&b.gaku){b.gon=false;L.push(`顎門の海竜:${b.P.name}の学名を呑み込んだ`)}
+  if(has(b,'g35')&&a.gaku){a.gon=false;L.push(`顎門の海竜:${a.P.name}の学名を呑み込んだ`)}
+  S.b={A:a,B:b,turn:1,log:[]};
+  for(const [x,y] of [[a,b],[b,a]]){
+    if(has(x,'g9')||has(x,'g27'))peek(S,x,y,L);
+    if(has(x,'g36')){peek(S,x,y,L);peek(S,x,y,L)}
+    if(has(x,'g23'))setDazzle(y,L);
+  }
+  S.b.startLines=L;
+  S.phase='battle';
+}
+function peek(S,x,y,L){
+  if(has(y,'g29')){L&&L.push(`${y.P.name}は雪の幽霊の力でのぞかれない`);return null}
+  const hidden=y.P.eco.filter(id=>!x.known.includes(id));if(!hidden.length)return null;
+  const id=pick(hidden);x.known.push(id);L&&L.push(`${x.P.name}は相手の伏せカードを1枚のぞいた`);return id;
+}
+function setPoison(s,n,L){if(has(s,'g16')||has(s,'g40'))return;s.poison=Math.max(s.poison,n);L.push(`${s.P.name}は毒を受けた`)}
+function setStun(s,L){if(has(s,'g40'))return;s.stun=true;L.push(`${s.P.name}はすくんだ(次は攻めを出せない)`)}
+function setDazzle(s,L){if(has(s,'g29'))return;s.dazzle=true;L.push(`${s.P.name}は目がくらんだ(次は先に手を見せる)`)}
+function atkBonus(s,o){let b=0;if(has(s,'g34')||has(s,'g40'))b++;if(has(s,'g28')&&o.P.eco.some(id=>C[id].traits.includes('大きな体')))b++;if(s.firstNow&&has(s,'g1'))b++;return b}
+function pierces(s,atk,o,def,t){
+  if(def.eff==='crypto')return true;
+  if(t===1&&has(s,'g8'))return true;
+  if(has(s,'g19')&&o.poison>0)return true;
+  const cats=[PAIR[atk.cat]];
+  if(atk.eff==='learn'&&s.prevDef)cats.push(s.prevDef.cat);
+  if(has(s,'g12'))cats.push('隠');
+  if(has(s,'g20'))cats.push('逃');
+  return cats.includes(def.cat);
+}
+/* s の攻め atk が o の守り def に当たる。結果を返す */
+function vsDef(S,s,atk,o,def,t,L){
+  const r={by:s===S.b.A?'A':'B',atk:atk.id,def:def?def.id:null,pierced:false,dmg:0,ctr:0};
+  const before=o._in,beforeS=s._in;
+  if(!def){const d=2+atkBonus(s,o);o._in+=d;r.pierced=true;L.push(`${s.P.name}の「${atk.name}」が守りのない相手に ${d}`);afterPierce(S,s,atk,o,null,L,t)}
+  else{
+  const ignore=atk.eff==='wave'||(has(s,'g15')&&def.cat==='堅');
+  if(pierces(s,atk,o,def,t)){
+    r.pierced=true;
+    let d=(atk.eff==='p3'?3:2)+atkBonus(s,o)+(has(s,'g11')?1:0);
+    if(!ignore&&(['cap1','crypto','hop'].includes(def.eff)||has(o,'g24')))d=Math.min(d,1);
+    o._in+=d;L.push(`${s.P.name}の「${atk.name}」が「${def.name}」を破った ${d}`);
+    if(!ignore&&def.eff==='ctrAlways'&&!has(s,'g18')){s._in+=1;L.push(`「${def.name}」の反撃 1`)}
+    if(has(o,'g31')&&hasAny(atk.traits,['顎','丸呑み']))setPoison(s,2,L);
+    if(has(o,'g5'))setPoison(s,2,L);
+    afterPierce(S,s,atk,o,def,L,t);
+  }else{
+    let chip=0;
+    if(atk.eff==='chip'||atk.eff==='wave')chip=1;
+    if(has(s,'g16')&&atk.traits.includes('毒'))chip=1;
+    if(has(s,'g38')&&def.cat==='隠')chip=1;
+    if(has(s,'g39')&&def.cat!=='逃')chip=1;
+    o._in+=chip;L.push(`${o.P.name}の「${def.name}」が「${atk.name}」を防いだ`+(chip?'。それでも1通った':''));
+    if(atk.eff==='peekB')peek(S,s,o,L);
+    if(has(s,'g7'))setDazzle(o,L);
+    if(has(s,'g26'))setStun(o,L);
+    if(!ignore){
+      let ctr={ctr1:1,ctr2:2,ctrAlways:1,hop:1}[def.eff]||0;
+      if(has(o,'g2'))ctr=Math.max(ctr,2);if(has(o,'g30'))ctr=Math.max(ctr,2);if(has(o,'g21'))ctr=Math.max(ctr,1);
+      if(ctr&&has(s,'g18')){ctr=0;L.push('静寂の翼:反撃を受けない')}
+      if(ctr){s._in+=ctr;L.push(`反撃 ${s.P.name}に${ctr}`)}
+      if(def.eff==='healB'){o._heal+=1}
+      if(def.eff==='poisonB')setPoison(s,2,L);
+      if(def.eff==='dazzleB'||has(o,'g32'))setDazzle(s,L);
+    }else L.push('守りの効果は消された');
+  }}
+  r.dmg=o._in-before;r.ctr=s._in-beforeS;return r;
+}
+function afterPierce(S,s,atk,o,def,L,t){
+  if(atk.eff==='poisonP')setPoison(o,2,L);
+  if(atk.eff==='stunP')setStun(o,L);
+  if(atk.eff==='heal')s._heal+=1;
+  if(atk.eff==='peekP')peek(S,s,o,L);
+  if(atk.eff==='rend'&&def){o.cool[def.id]=t+2;L.push(`「${def.name}」は次のターン使えない`)}
+  if(has(s,'g3')||has(s,'g22'))setStun(o,L);
+  if(has(s,'g25')){setPoison(o,2,L);setStun(o,L)}
+  if(has(s,'g37'))setPoison(o,3,L);
+  if(has(s,'g10'))s._heal+=1;
+}
+/* 受けたダメージを個体数に反映 */
+function land(x,y,L){
+  let n=x._in;
+  if(n>0&&x.cur&&x.cur.eff==='guard1'){n--;L.push('甲冑の顎:受けるのを1減らした')}
+  if(has(x,'g4')&&n>2){n=2;L.push('生きた要塞:受けるのは2まで')}
+  if(has(x,'g13')&&x.pop<y.pop&&n>0){n--;L.push('地底の女王:1減らした')}
+  if(x.pop-n<=0&&n>0&&has(x,'g33')&&!x.immortal){x.immortal=true;n=0;L.push('不滅の小獣:致命の一撃を耐えた')}
+  x.pop-=n;x.taken+=n;x._in=0;
+  if(x._heal&&x.pop>0){x.pop+=x._heal;L.push(`${x.P.name} +${x._heal}`)}
+  x._heal=0;
+}
+/* 1ターン解決。pa/pb = {a:攻めカード|null, d:守りカード|null} */
+function resolveTurn(S,pa,pb){
+  const b=S.b,A=b.A,B=b.B,t=b.turn;const L=[],steps=[];
+  for(const x of [A,B]){x._in=0;x._heal=0;x.taken=0;x.firstNow=false}
+  A.cur=pa.a;B.cur=pb.a;
+  for(const [x,y,p] of [[A,B,pa],[B,A,pb]]){
+    for(const c of [p.a,p.d])if(c){x.cool[c.id]=t+REST;if(!y.known.includes(c.id))y.known.push(c.id);y.seenN=y.seenN||{};y.seenN[c.id]=(y.seenN[c.id]||0)+1}
+  }
+  A.stunNow=false;B.stunNow=false;A.dazzle=false;B.dazzle=false;
+  const ra=prio(A,pa,B,pb),rb=prio(B,pb,A,pa);
+  let first=null;
+  if(ra!==rb){
+    first=ra>rb?'A':'B';
+    const [f,pf,g,pg]=first==='A'?[A,pa,B,pb]:[B,pb,A,pa];
+    f.firstNow=true;
+    L.push(`${f.P.name}が先手(素早さ)`);
+    if(pf.a){steps.push(vsDef(S,f,pf.a,g,pg.d,t,L));land(g,f,L);land(f,g,L)}
+    if(g.pop>0&&pg.a&&f.pop>0){steps.push(vsDef(S,g,pg.a,f,pf.d,t,L));land(f,g,L);land(g,f,L)}
+    else if(pg.a&&g.pop<=0)L.push(`${g.P.name}の攻めは届かなかった`);
+  }else{
+    if(pa.a)steps.push(vsDef(S,A,pa.a,B,pb.d,t,L));
+    if(pb.a)steps.push(vsDef(S,B,pb.a,A,pa.d,t,L));
+    if(!pa.a&&!pb.a)L.push('にらみ合った');
+    land(A,B,L);land(B,A,L);
+  }
+  // 毒
+  const pois={A:0,B:0};
+  for(const [k,x] of [['A',A],['B',B]]){if(x.poison>0&&x.pop>0){x.pop--;x.taken++;x.poison--;pois[k]=1;L.push(`${x.P.name}に毒が回った 1`)}}
+  for(const [x,y] of [[A,B],[B,A]]){
+    if(has(x,'g6')&&y.taken>0&&x.scav<2&&x.pop>0){x.scav++;x.pop++;L.push('腐臭の空 +1')}
+  }
+  if(pb.d)A.prevDef=pb.d;if(pa.d)B.prevDef=pa.d;
+  for(const [x,y] of [[A,B],[B,A]]){if(has(x,'g27'))peek(S,x,y,L)}
+  A.stunNow=A.stun;B.stunNow=B.stun;A.stun=false;B.stun=false;
+  A.cur=null;B.cur=null;
+  const e={t,pa:{a:pa.a&&pa.a.id,d:pa.d&&pa.d.id},pb:{a:pb.a&&pb.a.id,d:pb.d&&pb.d.id},first,steps,pois,dA:A.taken,dB:B.taken,lines:L};
+  b.log.unshift(e);
+  b.turn++;
+  if(A.pop<=0||B.pop<=0||b.turn>MAXTURN)finish(S);
+  return e;
+}
+function finish(S){const b=S.b,a=b.A,o=b.B;let w;
+  if(a.pop<=0&&o.pop<=0)w='draw';else if(a.pop<=0)w='B';else if(o.pop<=0)w='A';
+  else if(a.pop!==o.pop)w=a.pop>o.pop?'A':'B';else w='draw';
+  b.winner=w;S.phase='end'}
+
+/* ===== CPU(決戦) =====
+ 見えている情報だけで読む: 出たカード・のぞき見・痕跡。見えていない枠は全カードからの推測 */
+const ATK_BASE=CARDS.filter(c=>c.kind==='atk'),DEF_BASE=CARDS.filter(c=>c.kind==='def');
+function oppModel(s,o,t){
+  const hiddenN=o.P.eco.filter(id=>!s.known.includes(id)).length;
+  const atks=[],defs=[];
+  for(const id of s.known){if(!ready(o,id,t))continue;(C[id].kind==='atk'?atks:defs).push({c:C[id],w:1+.35*((s.seenN||{})[id]||0)})}
+  if(hiddenN){
+    const tr=traces(o.P);
+    const pool=ATK_BASE.filter(c=>{const k=traceOf(c);return !k||tr.includes(k)});
+    pool.forEach(c=>atks.push({c,w:hiddenN*.45/pool.length}));
+    DEF_BASE.forEach(c=>defs.push({c,w:hiddenN*.55/DEF_BASE.length}));
+  }
+  return{atks:o.stunNow?[]:atks,defs};
+}
+function clone(x){return{...x,cool:{...x.cool},known:[...x.known],_in:0,_heal:0}}
+function cpuPickPair(S,s,o,seen){
+  const t=S.b.turn;
+  const atks=canAtk(s,t).map(id=>C[id]),defs=canDef(s,t).map(id=>C[id]);
+  const m=seen?{atks:seen.a?[{c:seen.a,w:1}]:[],defs:[{c:seen.d,w:1}]}:oppModel(s,o,t);
+  const FS={b:S.b};
+  const valA=a=>{if(!m.defs.length)return 2;let v=0,w=0;
+    for(const x of m.defs){const ss=clone(s),oo=clone(o);const L=[];if(x.c)vsDef(FS,ss,a,oo,x.c,t,L);else vsDef(FS,ss,a,oo,null,t,L);
+      v+=x.w*(oo._in-ss._in+(oo.stun?.7:0)+(oo.poison>o.poison?.9:0)+ss._heal*.8);w+=x.w}return v/w};
+  const valD=d=>{if(!m.atks.length)return d.eff==='healB'?.1:0;let v=0,w=0;
+    for(const x of m.atks){const ss=clone(s),oo=clone(o);const L=[];vsDef(FS,oo,x.c,ss,d,t,L);
+      v+=x.w*(oo._in-ss._in-(ss.stun?.7:0)-(ss.poison>s.poison?.9:0)+ss._heal*.8);w+=x.w}return v/w};
+  const noise=seen?.15:.9;
+  const a=atks.length?atks.map(c=>({c,v:valA(c)+R()*noise})).sort((x,y)=>y.v-x.v)[0].c:null;
+  const d=defs.length?defs.map(c=>({c,v:valD(c)+R()*noise})).sort((x,y)=>y.v-x.v)[0].c:null;
+  return{a,d};
+}
+
+if(typeof module!=='undefined')module.exports={PAIR,CATN,CAT,BATTLE_BONUS,MAXTURN,cpuPickPair,canAtk,canDef,prio,side,has,nextOmen,newGame,C,CARDS,GAKU,GK,beginRound,selection,cpuEvolve,cpuSetup,refreshGaku,startBattle,resolveTurn,draw3,returnToDeck,traces,ROUNDS,DISASTER_ROUND,ECO,HAND,hintFor,gakuFormed};
+
+/* ===== 対戦の進行 =====
+ ゲームの状態 S はホスト(ひとり用では自分の端末)だけが動かす。
+ 両プレイヤーの操作は applyAction(S, 'me'|'cpu', action) で反映する。
+ オンラインでは 'me'=ホスト、'cpu'=ゲスト。ひとり用では 'cpu'=Claude(autopilot が動かす)。 */
+function resetFlags(P){P.drawn=false;P.offer=null;P.adopted=false;P.done=false}
+function newMatch(mode){
+  const S={mode,round:0,deck:shuffle(Object.keys(C)),me:newPlayer('',false),cpu:newPlayer('',mode==='cpu'),phase:'setup',res:null,seq:0};
+  S.disaster=pick(Object.keys(DISASTERS));
+  const others=Object.keys(DISASTERS).filter(x=>x!==S.disaster);
+  S.disasterOmen=shuffle([S.disaster,pick(others)]);
+  S.env='穏やか';
+  S.nextEnv=pickEnv('穏やか');S.envOmen=shuffle([S.nextEnv,pickEnv(S.nextEnv)]);
+  for(const P of [S.me,S.cpu]){P.deal=[];for(let i=0;i<5;i++)P.deal.push(S.deck.pop());P.born=false;resetFlags(P)}
+  if(mode==='cpu'){const P=S.cpu;cpuSetup(S,P,P.deal);P.born=true;P.species=P.name='';}
+  return S;
+}
+function gakuUpdate(P){
+  const r=refreshGaku(P);
+  if(r.fresh.length){const best=r.fresh.map(id=>GK[id]).sort((a,b)=>RANK[b.rar]-RANK[a.rar])[0];
+    if(!P.gaku||RANK[best.rar]>RANK[GK[P.gaku].rar])P.gaku=best.id}
+}
+function startRounds(S){S.phase='round';beginRound(S);resetFlags(S.me);resetFlags(S.cpu)}
+function resolveRound(S){
+  const me=selection(S,S.me),cpu=selection(S,S.cpu);
+  S.res={round:S.round,tag:S.event.tag,me,cpu,last:S.round>=ROUNDS};
+  if(S.me.pop<=0||S.cpu.pop<=0){S.phase='end';S.b=null;return}
+  if(S.round>=ROUNDS){startBattle(S);S.b.pend={A:null,B:null};return}
+  startRounds(S);
+}
+const sideOf=(S,who)=>who==='me'?S.b.A:S.b.B;
+const otherOf=(S,who)=>who==='me'?S.b.B:S.b.A;
+const pendKey=who=>who==='me'?'A':'B';
+/* 相手より先に手を出さないといけない(目くらみ)か */
+function mustWait(S,who){const s=sideOf(S,who),o=otherOf(S,who);return o.dazzle&&!s.dazzle&&!S.b.pend[pendKey(who==='me'?'cpu':'me')]}
+function applyAction(S,who,a){
+  const P=who==='me'?S.me:S.cpu;
+  switch(a.type){
+  case 'born':{
+    if(S.phase!=='setup'||P.born)return false;
+    const picks=(a.picks||[]).filter(id=>P.deal.includes(id));if(picks.length!==2||picks[0]===picks[1])return false;
+    P.species=P.name=String(a.name||'').slice(0,10)||'名なし';
+    P.eco=picks.slice();P.hand=P.deal.filter(x=>!picks.includes(x));P.born=true;gakuUpdate(P);
+    if(S.me.born&&S.cpu.born)startRounds(S);
+    return true}
+  case 'draw':
+    if(S.phase!=='round'||P.drawn||P.done)return false;
+    P.offer=draw3(S);P.drawn=true;return true;
+  case 'take':
+    if(!P.offer||!P.offer.includes(a.id))return false;
+    returnToDeck(S,P.offer.filter(x=>x!==a.id));P.hand.push(a.id);P.offer=null;return true;
+  case 'adopt':{
+    if(S.phase!=='round'||P.adopted||P.done||!P.hand.includes(a.id))return false;
+    if(P.eco.length>=ECO){if(!a.replace||!P.eco.includes(a.replace))return false;P.eco=P.eco.filter(x=>x!==a.replace);P.fossils.push(a.replace)}
+    P.eco.push(a.id);P.hand=P.hand.filter(x=>x!==a.id);P.adopted=true;gakuUpdate(P);return true}
+  case 'discard':
+    if(S.phase!=='round'||P.done||!P.hand.includes(a.id))return false;
+    P.hand=P.hand.filter(x=>x!==a.id);P.fossils.push(a.id);return true;
+  case 'gswitch':
+    if(S.phase!=='round'&&S.phase!=='setup')return false;
+    if(!gakuFormed(P).some(g=>g.id===a.id))return false;P.gaku=a.id;return true;
+  case 'end':
+    if(S.phase!=='round'||P.done||!P.drawn||P.offer||P.hand.length>HAND)return false;
+    P.done=true;
+    if(S.me.done&&S.cpu.done)resolveRound(S);
+    return true;
+  case 'pair':{
+    if(S.phase!=='battle')return false;
+    const k=pendKey(who);if(S.b.pend[k])return false;
+    if(mustWait(S,who))return false;
+    const s=sideOf(S,who),t=S.b.turn;
+    const ca=canAtk(s,t),cd=canDef(s,t);
+    const at=a.a&&ca.includes(a.a)?a.a:null,df=a.d&&cd.includes(a.d)?a.d:null;
+    if(ca.length&&!at)return false;if(cd.length&&!df)return false;
+    S.b.pend[k]={a:at,d:df};
+    tryResolve(S);return true}
+  case 'peek':{
+    if(S.phase!=='battle')return false;
+    const s=sideOf(S,who);if(!has(s,'g17')||s.peekUsed)return false;
+    s.peekUsed=true;const L=[];s.lastPeek=peek(S,s,otherOf(S,who),L)||'';return true}
+  }
+  return false;
+}
+function tryResolve(S){
+  const p=S.b.pend;if(!p.A||!p.B)return;
+  const card=id=>id?C[id]:null;
+  const p0={A:S.b.A.pop,B:S.b.B.pop};
+  const e=resolveTurn(S,{a:card(p.A.a),d:card(p.A.d)},{a:card(p.B.a),d:card(p.B.d)});
+  e.p0=p0;e.pA=p.A;e.pB=p.B;
+  S.b.pend={A:null,B:null};
+}
+/* ひとり用: Claude の番を進める */
+function autopilot(S){
+  if(S.mode!=='cpu')return;
+  const B=S.cpu;
+  if(S.phase==='round'&&!B.done&&S.me.done){cpuEvolve(S,B);gakuUpdate(B);B.drawn=true;B.done=true;resolveRound(S)}
+  if(S.phase==='battle'&&!S.b.pend.B){
+    const A=S.b.A,Bs=S.b.B,pa=S.b.pend.A;
+    const ids=p=>({a:p.a?p.a.id:null,d:p.d?p.d.id:null});
+    if(Bs.dazzle&&!A.dazzle){S.b.pend.B=ids(cpuPickPair(S,Bs,A))}
+    else if(pa){
+      const seen=A.dazzle&&!Bs.dazzle?{a:pa.a?C[pa.a]:null,d:pa.d?C[pa.d]:null}:null;
+      S.b.pend.B=ids(seen?cpuPickPair(S,Bs,A,seen):cpuPickPair(S,Bs,A));
+    }
+    tryResolve(S);
+    if(S.phase==='battle'&&!S.b.pend.B&&Bs.dazzle&&!A.dazzle)S.b.pend.B=ids(cpuPickPair(S,Bs,A));
+  }
+}
+/* ゲストの画面用に、自分と相手を入れ替えた状態を作る */
+function mirror(S){
+  const M=JSON.parse(JSON.stringify(S));
+  const sw=(o,a,b)=>{if(!o)return;const t=o[a];o[a]=o[b];o[b]=t};
+  const ab=x=>x==='A'?'B':x==='B'?'A':x;
+  sw(M,'me','cpu');
+  if(M.res)sw(M.res,'me','cpu');
+  if(M.b){const b=M.b;sw(b,'A','B');if(b.pend)sw(b.pend,'A','B');b.winner=ab(b.winner);
+    for(const e of b.log){sw(e,'pa','pb');sw(e,'pA','pB');sw(e,'dA','dB');if(e.pois)sw(e.pois,'A','B');if(e.p0)sw(e.p0,'A','B');e.first=ab(e.first);(e.steps||[]).forEach(r=>r.by=ab(r.by))}}
+  return M;
+}
+
+/* ===== 通信 =====
+ 部屋ごとに rooms/<code> = {state:"<JSON>", guest:true, actions:{...}}
+ ホストが状態を持ち、ゲストは操作を actions に積む。ホストが反映して state を書き戻す。
+ ?local=1 のときは同じブラウザ内の BroadcastChannel で動く(動作確認用)。 */
+const FIREBASE_CONFIG=null; /*FIREBASE_CONFIG*/
+const FB_VER='10.12.2';
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+
+async function fbBackend(){
+  if(!FIREBASE_CONFIG)throw new Error('通信の設定がまだ入っていない');
+  const A=await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+  const D=await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`);
+  const app=A.initializeApp(FIREBASE_CONFIG);const db=D.getDatabase(app);
+  const r=p=>D.ref(db,p);
+  return{
+    async create(code,state){await D.set(r('rooms/'+code),{state,guest:false,t:Date.now()})},
+    async getState(code){const s=await D.get(r('rooms/'+code+'/state'));return s.exists()?s.val():null},
+    async exists(code){const s=await D.get(r('rooms/'+code+'/t'));return s.exists()},
+    publish(code,state){return D.set(r('rooms/'+code+'/state'),state)},
+    onState(code,cb){return D.onValue(r('rooms/'+code+'/state'),s=>{if(s.exists())cb(s.val())})},
+    joinGuest(code){return D.set(r('rooms/'+code+'/guest'),true)},
+    onGuest(code,cb){return D.onValue(r('rooms/'+code+'/guest'),s=>cb(!!s.val()))},
+    send(code,a){return D.push(r('rooms/'+code+'/actions'),JSON.stringify(a))},
+    onAction(code,cb){return D.onChildAdded(r('rooms/'+code+'/actions'),s=>{cb(JSON.parse(s.val()));D.remove(s.ref)})},
+    onConn(cb){return D.onValue(r('.info/connected'),s=>cb(!!s.val()))},
+  };
+}
+function localBackend(){
+  const k=(c,x)=>`apex_${c}_${x}`;const chans={};
+  const ch=c=>chans[c]||(chans[c]=new BroadcastChannel('apex_'+c));
+  const L={state:{},guest:{},action:{}};
+  const on=(c,type,cb)=>{ch(c).addEventListener('message',e=>{if(e.data.type===type)cb(e.data.v)})};
+  return{
+    async create(code,state){localStorage.setItem(k(code,'state'),state);localStorage.setItem(k(code,'guest'),'0')},
+    async getState(code){return localStorage.getItem(k(code,'state'))},
+    async exists(code){return localStorage.getItem(k(code,'state'))!=null},
+    async publish(code,state){localStorage.setItem(k(code,'state'),state);ch(code).postMessage({type:'state',v:state})},
+    onState(code,cb){const s=localStorage.getItem(k(code,'state'));if(s)setTimeout(()=>cb(s),0);on(code,'state',cb)},
+    async joinGuest(code){localStorage.setItem(k(code,'guest'),'1');ch(code).postMessage({type:'guest',v:true})},
+    onGuest(code,cb){setTimeout(()=>cb(localStorage.getItem(k(code,'guest'))==='1'),0);on(code,'guest',cb)},
+    async send(code,a){ch(code).postMessage({type:'action',v:JSON.stringify(a)})},
+    onAction(code,cb){on(code,'action',v=>cb(JSON.parse(v)))},
+    onConn(cb){cb(true)},
+  };
+}
+const NET={role:'solo',code:null,be:null,guestIn:false,online:true};
+async function netBackend(){
+  if(NET.be)return NET.be;
+  NET.be=new URLSearchParams(location.search).get('local')?localBackend():await fbBackend();
+  NET.be.onConn(v=>{NET.online=v;const el=document.querySelector('#conn');if(el)el.classList.toggle('off',!v)});
+  return NET.be;
+}
+const roomURL=code=>{const u=new URL(location.href);u.search='';u.searchParams.set('room',code);if(new URLSearchParams(location.search).get('local'))u.searchParams.set('local','1');return u.toString()};
+
+/* ===== UI ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const img=c=>`art/evo/${c.base}.webp`;
+const gimg=id=>`art/gaku/${id}.webp`;
+const TAGN=t=>t==='ALL'?'すべて':t;
+const KIND=c=>c.kind==='atk'?'攻め':'守り';
+const NAMES=['ヨアケノツメ','ミナモガクレ','スナホリノキバ','クラヤミドリ','イワクダキ','ツユノカゲ','ヨルノキバ','アオミズチ','スナガクレ','ホネクダキ','カゼノアギト','ナギノハネ','ヒカリモドキ','ウミノトゲ','キリノケモノ','アカツキノムレ','シズクノカマ','ツキカゲノオ','イバラノヌシ','フカミノメ'];
+const PAIR_INV={堅:'力',逃:'速',隠:'感'};
+const EVN=tag=>(DISASTERS[tag]||ENV_INFO[tag]).ev;
+
+/* フィールドの絵: art/field/<季節名|災害名|battle>.webp を置いたらここに名前を足す */
+const FIELD={寒冷:'cold',灼熱:'heat',渇水:'drought',洪水:'flood',暗闇:'dark',獲物不足:'scarce',穏やか:'calm',噴火:'eruption',隕石:'meteor',地震:'quake',酸欠:'anoxia',battle:'battle'};
+const LIGHT_FIELD=new Set(['寒冷','灼熱','渇水','穏やか']);
+let S=null,U={};
+function resetU(){U={waitAck:false,introShown:false,resDone:null,turnDone:null,focus:null,sel:null,replace:false,offer:null,offerSel:null,setupSel:[],name:'',mstack:[],bA:null,bD:null,cpuShown:null,anim:null,busy:false,result:null}}
+
+/* ---------- アイコン ---------- */
+const ICON={
+ 寒冷:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+ 灼熱:'<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+ 渇水:'<path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/><path d="M3 21l4-2.5 3 1.5 4-3 3 2 4-1.5"/>',
+ 洪水:'<path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 13c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 18c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/>',
+ 暗闇:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+ 獲物不足:'<path d="M7.5 7.5l9 9"/><circle cx="5.5" cy="7" r="2"/><circle cx="7" cy="5" r="2"/><circle cx="17" cy="19" r="2"/><circle cx="19" cy="17" r="2"/>',
+ 穏やか:'<path d="M12 21V11"/><path d="M12 12c-5 0-7-3-7-7 4 0 7 2 7 7zM12 14c4 0 7-2 7-6-4 0-7 2-7 6z"/>',
+ 噴火:'<path d="M2.5 21l6.5-10h6l6.5 10z"/><path d="M10 9l-1.5-4M14 9l1.5-4M12 8V2.5"/>',
+ 隕石:'<circle cx="15" cy="15" r="4.5"/><path d="M2.5 2.5l9 9M7 2l6.5 6.5M2 7l6.5 6.5"/>',
+ 地震:'<path d="M2 12h4l2-6 3 12 3-9 2 3h6"/>',
+ 酸欠:'<circle cx="8" cy="16" r="3.2"/><circle cx="15.5" cy="9" r="2.3"/><circle cx="17.5" cy="17.5" r="1.6"/><circle cx="9" cy="6" r="1.4"/>',
+ 毒:'<path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/><path d="M10 12.5h.01M14 12.5h.01M10.5 15.5h3"/>',
+ すくみ:'<path d="M13 2L5 13.5h6L10 22l8-12h-6z"/>',
+ 目くらみ:'<path d="M12 12a1 1 0 1 1 1-1 3 3 0 1 1-4 2.6 5 5 0 1 1 8.3-4.2 7 7 0 1 1-12.6 4.4"/>',
+ 素早い:'<path d="M2 8h11a3 3 0 1 0-3-3M2 12h16a3 3 0 1 1-3 3M2 16h7"/>',
+ のぞき見:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
+};
+function ic(k,cls=''){return ICON[k]?`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`:''}
+/* 痕跡の絵(朱の印) */
+const TRSVG={
+ 顎:'<g fill="#c8443a">'+[[5,9],[8.5,7.6],[12,7.1],[15.5,7.6],[19,9]].map(([x,y])=>`<path d="M${x-1.5} ${y}h3l-1.5 3.2z"/>`).join('')+[[5,15],[8.5,16.4],[12,16.9],[15.5,16.4],[19,15]].map(([x,y])=>`<path d="M${x-1.5} ${y}h3l-1.5-3.2z"/>`).join('')+'</g>',
+ 牙:'<g fill="#c8443a"><path d="M8 4c-2.2 4.5-2.4 9 0 12.5 2.4-3.5 2.2-8 0-12.5z"/><path d="M16 4c-2.2 4.5-2.4 9 0 12.5 2.4-3.5 2.2-8 0-12.5z"/><circle cx="8" cy="19.5" r="1"/><circle cx="16" cy="19.5" r="1"/></g>',
+ 鉤爪:'<g fill="none" stroke="#c8443a" stroke-width="2.4" stroke-linecap="round"><path d="M6 3.5Q3.5 12 7 20.5"/><path d="M11.5 2.5Q9 12 12.5 21.5"/><path d="M17 3.5Q14.5 12 18 20.5"/></g>',
+ 大きな体:'<g fill="#c8443a"><ellipse cx="12" cy="15.5" rx="5.5" ry="5"/><ellipse cx="5.5" cy="8" rx="2.2" ry="3" transform="rotate(-20 5.5 8)"/><ellipse cx="12" cy="5.5" rx="2.2" ry="3"/><ellipse cx="18.5" cy="8" rx="2.2" ry="3" transform="rotate(20 18.5 8)"/></g>',
+ 鎌:'<g fill="none" stroke="#c8443a" stroke-linecap="round"><path d="M3.5 19Q7 5 21 4" stroke-width="2.8"/><path d="M7 21Q10 11 20 9" stroke-width="1.2"/></g>',
+ 締めつけ:'<path d="M3 21c7-1.5 1-7.5 9-9s2-7.5 9-9" fill="none" stroke="#c8443a" stroke-width="3.2" stroke-linecap="round"/>',
+ 飛翔:'<g stroke="#c8443a" stroke-linecap="round"><path d="M5 20L18 4" stroke-width="1.4" fill="none"/><path d="M18 4c-6 1-10 5-11 12 3-.3 5-1.5 6.5-3.5M18 4c1 6-1.5 11-7 13" fill="#c8443a" fill-opacity=".35" stroke-width="1.6"/></g>',
+ 群れ:'<g fill="#c8443a">'+[[6,6],[16,4.5],[9,15],[18,14]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+2.4}" rx="2" ry="1.7"/><circle cx="${x-1.8}" cy="${y}" r=".8"/><circle cx="${x}" cy="${y-.6}" r=".8"/><circle cx="${x+1.8}" cy="${y}" r=".8"/>`).join('')+'</g>',
+ 打撃:'<g fill="none" stroke="#c8443a" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke-width="1.8"/><path d="M12 12l-3-5.5M12 12l5-2.5M12 12l-1 7M12 12l-6.5 2" stroke-width="1.8"/></g>',
+};
+const trHTML=(t,cls='')=>`<span class="trace ${cls}"><svg viewBox="0 0 24 24">${TRSVG[t]||''}</svg></span>`;
+
+/* ---------- カード ---------- */
+const BREAKS=c=>CATN[PAIR[c.cat]];
+function cardText(c){return c.kind==='atk'?`<em>${BREAKS(c)}</em>守りを破る${c.eff?'。'+esc(EFF[c.eff]):''}`:`<em>${CATN[c.cat]}</em>守り${c.eff?'。'+esc(EFF[c.eff]):''}`}
+/* 型のアイコン(組になる型は同じ色) */
+const TICON={
+ 力:'<path d="M3 8.5C6 5.5 18 5.5 21 8.5M3 15.5C6 18.5 18 18.5 21 15.5"/><path d="M6 7.2l1.6 3.6 1.6-4M10.6 6.4l1.4 4 1.4-4M14.8 6.6l1.6 4.2 1.6-3.6M6 16.8l1.6-3.6 1.6 4M10.6 17.6l1.4-4 1.4 4M14.8 17.4l1.6-4.2 1.6 3.6"/>',
+ 速:'<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/><path d="M1.5 12h2"/>',
+ 感:'<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+ 堅:'<path d="M12 2.5l8 3v6c0 5-3.6 8.6-8 10-4.4-1.4-8-5-8-10v-6z"/><path d="M12 6v12M7.5 10.5h9"/>',
+ 逃:'<path d="M3 19c6-1 11-5 14-13 1.5 4.5.5 9-3 12-3 2.5-7 2.5-11 1z"/><path d="M6 17.5c3-1 6-3.5 8-7M9 18c2-.6 4-2 5.5-4"/>',
+ 隠:'<path d="M4 20C4 11 10 4.5 20 4c.5 9.5-6 16-16 16z"/><path d="M4 20L15 9M8 16h4M11 13V9"/>',
+};
+const TCOL={力:'y',堅:'y',速:'g',逃:'g',感:'p',隠:'p'};
+const tic=(cat,cls='')=>`<svg class="tic ty-${TCOL[cat]} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[cat]}</svg>`;
+const SPECK='';
+function tcHTML(c,o={}){
+  const size=o.size||'hand';
+  const key=c.kind==='atk'?`<b>${BREAKS(c)}</b>を破る`:`<b>${CATN[c.cat]}</b>守り`;
+  const box=size==='mini'?'':`<div class="cbox">${SPECK}<div class="nm">${esc(c.name)}</div><div class="key">${key}</div>${size==='full'&&c.eff?`<div class="eff">${esc(EFF[c.eff])}</div>`:''}${size==='full'?`<div class="ft"><span>${c.rare?'★ ':''}${esc(c.model)}</span><span>${c.env.length?c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join('　'):''}</span></div>`:''}</div>`;
+  return `<div class="tc ${size} ${c.kind} ty-${TCOL[c.cat]} ${c.rare?'rare':''} ${o.sel?'sel':''} ${o.dim?'dim':''} ${o.flip?'flipin':''} ${o.cls||''}" data-card="${c.id}" data-act="${o.act||'focus'}" style="--r:${o.r||0}deg;--w:${o.w||84}px">${SPECK}
+   <div class="win"><div class="cart" style="background-image:url(${img(c)})">${o.rib?`<span class="rib ${o.rib}">学名</span>`:''}</div>${box}</div>
+   <div class="badge">${tic(c.cat)}</div>${o.rest?`<div class="rest">${o.rest}</div>`:''}</div>`;
+}
+const hcHTML=(c,o={})=>tcHTML(c,{...o,size:'hand',cls:'hc',w:o.w||(o.five?66:84)});
+const mcHTML=(c,o={})=>tcHTML(c,{...o,size:'mini',cls:'mc',w:o.w||46});
+const fcHTML=(c,o={})=>tcHTML(c,{...o,size:'full',cls:'fc',w:o.w||108});
+const backMC=(w=46,t='')=>`<div class="cback" style="--w:${w}px"><span>${t}</span></div>`;
+const slotMC=(w=46,t='')=>`<div class="cslot" style="--w:${w}px">${t}</div>`;
+
+/* ---------- 盤面 ---------- */
+const inBattle=()=>S&&S.b&&(S.phase==='battle'||S.phase==='end');
+function stripHTML(){
+  const lab=['第1期','第2期','大災害','第4期','第5期','決戦'];
+  const cur=S.phase==='round'?S.round-1:inBattle()?5:-1;
+  const extra=inBattle()?`<span class="tcount">ターン ${Math.min(S.b.turn,MAXTURN)}/${MAXTURN}</span>`:'';
+  return `<div class="strip"><div class="steps">${lab.map((l,i)=>`<span class="${i===cur?'cur':''} ${i<cur?'done':''} ${i===2?'dis':''}">${l}</span>`).join('<i>›</i>')}</div>${extra}${NET.role==='solo'?'':`<span id="conn" class="conn dot ${NET.online?'':'off'}"><i></i></span>`}<button class="ghost menu" data-act="rules">遊び方</button></div>`;
+}
+function pips(n,max){let h='';for(let i=0;i<Math.max(n,max);i++)h+=`<i class="${i<n?'on':''}"></i>`;return `<span class="pips">${h}</span>`}
+function plHTML(who){
+  const P=who==='me'?S.me:S.cpu;const bs=inBattle()?(who==='me'?S.b.A:S.b.B):null;
+  const g=P.gaku?GK[P.gaku]:null;
+  const port=g?`<div class="port r-${g.rar}"><img src="${gimg(g.id)}" alt=""></div>`:`<div class="port blank">未記載</div>`;
+  const gk=g?`<div class="gk"><i>${esc(g.latin)}</i>　${esc(g.name)}${bs&&!bs.gon?'（効果は消された）':''}</div>`:`<div class="gk none">学名 未記載</div>`;
+  let pop=bs?bs.pop:P.pop;if(U.anim&&U.anim.stage!=='done')pop=U.anim.p0[who];
+  const pills=[];
+  if(bs){if(bs.poison>0)pills.push(`<span class="pill bad">${ic('毒')}毒${bs.poison}</span>`);if(bs.stunNow)pills.push(`<span class="pill bad">${ic('すくみ')}すくみ</span>`);if(bs.dazzle)pills.push(`<span class="pill bad">${ic('目くらみ')}目くらみ</span>`)}
+  const fastVis=who==='me'?P.eco.some(id=>C[id].traits.includes('素早い')):(g&&g.conds.includes('素早い'))||(bs&&S.b.A.known.some(id=>C[id].traits.includes('素早い')));
+  if(fastVis)pills.push(`<span class="pill fast">${ic('素早い')}素早い</span>`);
+  let right='';
+  if(who==='cpu'){const t=traces(P);right=`<div class="traces"><small>痕跡</small><div>${t.length?t.map(x=>`<span data-act="trace" data-id="${x}">${trHTML(x)}</span>`).join(''):'<small>なし</small>'}</div>${bs?'':`<small>生態${P.eco.length}・手札${P.hand.length}</small>`}</div>`}
+  return `<section class="pl ${who}" data-act="crt" data-id="${who}">${port}<div class="who"><div class="nm">${esc(P.species)}<small>${who==='me'?'あなた':OPP()}</small></div>${gk}<div class="popl">個体 <b>${Math.max(0,pop)}</b>${pips(Math.max(0,pop),bs?MAXPOP+BATTLE_BONUS:MAXPOP)}${pills.join('')}</div></div>${right}</section>`;
+}
+function render(){
+  document.body.className='env-'+(!S||S.phase==='title'||S.phase==='lobby'||S.phase==='setup'?'none':inBattle()?'battle':S.event&&S.event.type==='disaster'?'dis':S.env);
+  const fk=!S||S.phase==='title'||S.phase==='lobby'||S.phase==='setup'?null:inBattle()?'battle':S.event?S.event.tag:null;
+  if(fk&&FIELD[fk]){document.body.style.setProperty('--field',`url(art/field/${FIELD[fk]}.webp)`);document.body.classList.add('hasart');document.body.classList.toggle('lightart',LIGHT_FIELD.has(fk))}else{document.body.style.removeProperty('--field');document.body.classList.remove('hasart','lightart')}
+  const app=$('#app');
+  if(!S||S.phase==='title'){app.innerHTML=titleHTML();return}
+  if(S.phase==='lobby'){app.innerHTML=lobbyHTML();return}
+  if(S.phase==='setup'){app.innerHTML=setupHTML();renderInfo();return}
+  app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field">${inBattle()?arenaHTML():eventHTML()}</main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`;
+  renderInfo();
+}
+function titleHTML(){return `<div class="title"><h1>頂点への<br>進化</h1><p>試作 v2</p><button class="main" data-act="host">ともだちと対戦</button><button data-act="start">ひとりで遊ぶ（Claudeと）</button><button class="ghost" data-act="rules">遊び方</button></div>`}
+function setupHTML(){
+  const n=U.setupSel.length;
+  if(S.me.born)return `<div class="title"><h2 style="margin:0">「${esc(S.me.species)}」が生まれた</h2><p class="sub">${OPP()}が種を生み出すのを待っている…</p>${connHTML()}</div>`;
+  return `<div class="setup"><h2>種の誕生</h2>
+   <label for="spname">あなたの種の名前</label>
+   <div class="namefield"><input id="spname" maxlength="10" value="${esc(U.name)}" autocomplete="off"><button data-act="rename">ほかの名前</button></div>
+   <p class="sub">5枚のうち<b>2枚</b>を生態に入れる。残りの3枚は手札になる。<br>長押しでカードをくわしく見られる。</p>
+   <div class="deal">${S.me.deal.map(id=>fcHTML(C[id],{act:'setpick',sel:U.setupSel.includes(id)})).join('')}</div></div>
+   <div id="info"></div>
+   <footer class="bar"><span class="msg">生態に入れる2枚を選ぶ（${n}/2）</span><button class="main" data-act="born" ${n===2&&!U.waitAck?'':'disabled'}>誕生させる</button></footer>`;
+}
+const connHTML=()=>NET.role==='solo'?'':`<span id="conn" class="conn ${NET.online?'':'off'}"><i></i>${NET.online?'つながっている':'通信が切れている'}</span>`;
+function lobbyHTML(){
+  if(S.busy)return `<div class="title"><p class="sub">${S.joining?'部屋に入っている…':'部屋を作っている…'}</p></div>`;
+  return `<div class="title"><h2 style="margin:0">ともだちを待っている</h2>
+   <p class="sub">このURLを送ると、相手のスマホで対戦が始まる</p>
+   <div class="roomcode">${esc(NET.code)}</div>
+   <button class="main" data-act="share">URLを送る</button><button class="ghost" data-act="copy">URLをコピー</button>${connHTML()}
+   <button class="ghost" data-act="home">やめる</button></div>`;
+}
+function oppRow(){
+  if(!inBattle())return '';
+  const B=S.b.B,A=S.b.A,t=S.b.turn;
+  return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可'}):backMC(42)).join('')}</div>`;
+}
+function myRow(){
+  if(inBattle())return '';
+  const me=S.me;
+  return `<div class="ecorow ${U.replace?'pickme':''}"><span class="lbl">生態</span>${me.eco.map(id=>mcHTML(C[id],{act:U.replace?'replace':'focus'})).join('')}${Array(Math.max(0,ECO-me.eco.length)).fill(slotMC()).join('')}</div>`;
+}
+function eventHTML(){
+  const ev=S.event,dis=ev.type==='disaster';const info=dis?DISASTERS[ev.tag]:ENV_INFO[ev.tag];
+  const rule=dis?`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−2</b>`:ev.tag==='穏やか'?'全員 個体 <b>+1</b>':`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−1</b>`;
+  const om=nextOmen(S);
+  const omen=om?`次の期の予兆　<b>${om.tags.map(t=>ic(t)+EVN(t)+'（'+t+'）').join(' か ')}</b>`:'この期が終わると決戦';
+  const disOm=S.round<DISASTER_ROUND?`<br>大災害の予兆　<b>${S.disasterOmen.map(t=>ic(t)+t).join(' か ')}</b>`:'';
+  const nw=U.evNew;U.evNew=false;return `<div class="ev ${dis?'dis':''} ${nw?'new':''}"><div class="k">第${S.round}期${dis?'　大災害':''}</div><div class="evi">${ic(ev.tag)}</div><div class="t">${esc(info.ev)}</div><div class="d">${esc(info.d)}</div><div class="r">${rule}</div></div><div class="omen">${omen}${disOm}</div>`;
+}
+function handHTML(){
+  if(inBattle()){
+    const A=S.b.A,t=S.b.turn;const ids=A.P.eco;
+    return `<div class="hand">${ids.map((id,i)=>{const c=C[id];const r=!ready(A,id,t)?'使えない':(c.kind==='atk'&&A.stunNow)?'すくみ':'';
+      return hcHTML(c,{five:1,act:'bcard',sel:U.bA===id||U.bD===id,dim:!!r,rest:r,r:(i-(ids.length-1)/2)*3})}).join('')}</div>`;
+  }
+  const me=S.me;
+  if(!me.hand.length)return `<div class="hand"><span class="empty">手札なし</span></div>`;
+  return `<div class="hand">${me.hand.map((id,i)=>hcHTML(C[id],{act:'hand',sel:U.sel===id,rib:hintFor(me,id),r:(i-(me.hand.length-1)/2)*4})).join('')}</div>`;
+}
+function barHTML(){
+  if(inBattle())return battleBar();
+  if(S.phase!=='round')return '';
+  if(U.busy)return `<span class="msg">…</span>`;
+  const me=S.me;
+  if(U.waitAck)return `<span class="msg">…</span>`;
+  if(me.done)return `<span class="msg">${OPP()}を待っている…<small>${OPP()}が期を終えると淘汰が起きる</small></span>`;
+  if(!me.drawn)return `<span class="msg">山から3枚めくって、1枚を手札にもらう</span><button class="main" data-act="draw">3枚めくる</button>`;
+  if(U.replace)return `<span class="msg">生態は5枚まで。外すカードを生態から選ぶ<small>外したカードは退化として相手にも見える</small></span><button data-act="cancel">やめる</button>`;
+  if(U.sel){const over=me.hand.length>HAND;
+    return `<span class="msg">${esc(C[U.sel].name)}を…</span><button data-act="discard">捨てる</button>${me.adopted?'':`<button class="main" data-act="adopt">生態に入れる</button>`}`}
+  if(me.hand.length>HAND)return `<span class="msg">手札は${HAND}枚まで。1枚選んで捨てる</span>`;
+  return `<span class="msg">${me.adopted?'生態に入れた':'手札から1枚、生態に入れられる（入れなくてもいい）'}</span><button class="main" data-act="endround">期を終える</button>`;
+}
+function battleBar(){
+  const A=S.b.A,B=S.b.B,t=S.b.turn;
+  if(U.anim){if(U.anim.stage!=='done')return `<span class="msg">…</span>`;
+    return S.phase==='end'?`<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`:`<span class="msg">ターン${U.anim.e.t} 終了</span><button class="main" data-act="nextturn">次のターンへ</button>`}
+  if(S.phase==='end')return `<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`;
+  if(S.b.pend.A||U.waitAck)return `<span class="msg">伏せた。${OPP()}を待っている…</span>`;
+  if(mustWaitView())return `<span class="msg">${OPP()}は目くらみ。${OPP()}が先に出すのを待つ…</span>`;
+  const ca=canAtk(A,t),cd=canDef(A,t);
+  const need=[];if(ca.length&&!U.bA)need.push('攻め');if(cd.length&&!U.bD)need.push('守り');
+  let msg=need.length?`${need.join('と')}を1枚選ぶ`:'これで勝負';
+  if(!ca.length&&!cd.length)msg='出せるカードがない';
+  const shown=oppShown();
+  let sub=shown?`${OPP()}は目くらみ：${OPP()}の手が先に見えている`:A.dazzle?`目くらみ：${OPP()}はあなたの手を見てから選ぶ`:A.stunNow?'すくみ：このターンは攻めを出せない':'';
+  const peekBtn=has(A,'g17')&&!A.peekUsed?`<button data-act="peekbtn">のぞき見</button>`:'';
+  return `<span class="msg">${msg}${sub?`<small>${sub}</small>`:''}</span>${peekBtn}<button class="main" data-act="bgo" ${need.length?'disabled':''}>伏せて勝負</button>`;
+}
+const mustWaitView=()=>S.b.B.dazzle&&!S.b.A.dazzle&&!S.b.pend.B;
+function oppShown(){const p=S.b.pend.B;if(!p||!(S.b.B.dazzle&&!S.b.A.dazzle))return null;return{a:p.a?C[p.a]:null,d:p.d?C[p.d]:null}}
+/* 決戦の台: 左=相手の攻め→あなたの守り / 右=あなたの攻め→相手の守り */
+function arenaHTML(){
+  const b=S.b,A=b.A,t=b.turn;const an=U.anim;
+  const sh=an?null:oppShown();const mp=b.pend&&b.pend.A;
+  const show=an?{oa:an.pb.a,od:an.pb.d,ma:an.pa.a,md:an.pa.d}:{oa:sh?sh.a:undefined,od:sh?sh.d:undefined,ma:mp?(mp.a?C[mp.a]:null):U.bA?C[U.bA]:null,md:mp?(mp.d?C[mp.d]:null):U.bD?C[U.bD]:null};
+  const flip=an&&an.stage==='flip';
+  const oppCard=(c,kind)=>c===undefined?backMC(52,'伏'):c?mcHTML(c,{w:52,flip}):slotMC(52,kind+'なし');
+  const myCard=(c,kind,can)=>c?mcHTML(c,{w:52}):slotMC(52,an?kind+'なし':can?kind+'を選ぶ':kind+'は出せない');
+  let resL='',resR='',lungeL=false,lungeR=false;
+  if(an&&(an.stage==='lanes'||an.stage==='done')){
+    const st=an.e.steps.slice(0,an.stage==='done'?99:an.shown);
+    const txt=r=>{let s=r.pierced?(r.def?`破った −${r.dmg}`:`守りなし −${r.dmg}`):r.dmg?`防いだ（−${r.dmg}）`:'防いだ';if(r.ctr)s+=`　反撃 −${r.ctr}`;return `<div class="res ${r.pierced?'hit':'block'}">${s}</div>`};
+    for(const r of st){if(r.by==='B')resL=txt(r);else resR=txt(r)}
+    const lastR=an.stage==='lanes'?st[st.length-1]:null;if(lastR){if(lastR.by==='B')lungeL=true;else lungeR=true}
+    if(an.stage==='done'){
+      if(!resL)resL=`<div class="res none">${an.pb.a?'届かなかった':'攻めなし'}</div>`;
+      if(!resR)resR=`<div class="res none">${an.pa.a?'届かなかった':'攻めなし'}</div>`;
+    }
+  }
+  const lane=(title,top,bottom,res,lunge,dir,on)=>`<div class="lane ${on?'on':''}"><div class="lt">${title}</div><div class="${lunge&&dir==='dn'?'lunge-dn':''}">${top}</div><div class="gap">${res}</div><div class="${lunge&&dir==='up'?'lunge-up':''}">${bottom}</div></div>`;
+  const L=lane('相手の攻め → あなたの守り',oppCard(show.oa,'攻め'),myCard(show.md,'守り',canDef(A,t).length),resL,lungeL,'dn',lungeL);
+  const R=lane('相手の守り ← あなたの攻め',oppCard(show.od,'守り'),myCard(show.ma,'攻め',canAtk(A,t).length),resR,lungeR,'up',lungeR);
+  let foot='';
+  if(an&&an.stage!=='flip'&&an.e.first)foot=`<div class="banner">${ic('素早い')} ${an.e.first==='A'?'あなた':OPP()}が先手</div>`;
+  else if(an&&an.stage!=='flip')foot=`<div class="blog">同じ速さ：同時に当たる</div>`;
+  if(an&&an.stage==='done'){const imp=an.e.lines.filter(l=>/毒|すくん|目がくら|休む|のぞ|届かな|\+|耐え|呑み/.test(l));foot+=`<div class="blog" data-act="loginfo">${esc(imp.slice(0,2).join(' ／ ')||'')}${an.e.lines.length?'　<u>記録</u>':''}</div>`}
+  if(!an&&b.turn===1&&b.startLines&&b.startLines.length)foot=`<div class="blog">${esc(b.startLines.join(' ／ '))}</div>`;
+  return `<div class="arena">${L}${R}</div>${foot}`;
+}
+
+/* ---------- 情報欄 ---------- */
+function renderInfo(){
+  const el=$('#info');if(!el)return;
+  const f=U.focus;let h='';
+  if(f&&f.card){const c=C[f.card];
+    h=`<div class="it"><span class="k ${c.kind}">${KIND(c)}</span>${tic(c.cat,'in')}<b>${esc(c.name)}</b>　${c.kind==='atk'?`「${BREAKS(c)}」守りを破る`:`「${CATN[c.cat]}」守り`}${c.eff?`。${esc(EFF[c.eff])}`:''}<br><small>特徴 ${esc(c.traits.join('・'))}／強い季節 ${c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join(' ')||'なし'}</small></div><button data-act="detail" data-id="${c.id}">くわしく</button>`}
+  else if(f&&f.trace){const ex=CARDS.filter(c=>c.kind==='atk'&&traceOf(c)===f.trace).map(c=>c.name+'（'+c.cat+'）');
+    h=`<div class="it">${trHTML(f.trace,'sm')}<b>${TRACE_N[f.trace]}</b>　${OPP()}の生態に「${f.trace}」の攻めがある<br><small>候補：${esc(ex.join('・'))}</small></div>`}
+  else h=`<div class="it">${esc(contextHelp())}</div>`;
+  el.innerHTML=h;
+}
+function contextHelp(){
+  if(S.phase==='setup')return 'カードをタップで説明、長押しでくわしく。攻めは同じ色の守りを破る（力→耐える、速→逃げる、感→隠れる）。';
+  if(inBattle())return '攻めと守りが同じ色なら破る（力→耐える、速→逃げる、感→隠れる）。素早い方が先に当たる。';
+  return '季節に強いカードを生態に入れておくと生き延びる。特徴の組み合わせで学名がつく（手札の「学名」印が目印）。';
+}
+
+const MRULE=()=>`<div class="mrule">${['力','速','感'].map(a=>`<span>${tic(a,'in')}${CATN[a]} → ${tic(PAIR[a],'in')}${CATN[PAIR[a]]}</span>`).join('')}</div><p style="font-size:12px;color:var(--muted);margin:0">攻めは同じ色の守りを破る（枠が赤い札は攻め、青い札は守り）</p>`;
+/* ---------- モーダル ---------- */
+function openModal(m){U.mstack.push(m);renderModal()}
+function closeModal(){U.mstack.pop();renderModal()}
+function renderModal(){
+  const el=$('#modal');const m=U.mstack[U.mstack.length-1];
+  if(!m){el.innerHTML='';return}
+  el.innerHTML=`<div class="ov" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
+}
+function modalBody(m){
+  if(m.type==='card'){const c=C[m.id];const tr=traceOf(c);
+    return `<div class="det">${tcHTML(c,{size:'mini',w:150,act:'none'})}<dl><dd><span class="kindtag ${c.kind}">${KIND(c)}</span><b style="font-size:18px">${esc(c.name)}</b></dd>
+      <dt>型</dt><dd>${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><br><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
+      <dt>効果</dt><dd>${c.eff?esc(EFF[c.eff]):'なし'}</dd>
+      <dt>強い季節</dt><dd>${c.env.length?c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join('　'):'なし'}</dd>
+      <dt>特徴</dt><dd>${esc(c.traits.join('・'))}</dd>
+      ${c.kind==='atk'?`<dt>痕跡</dt><dd>${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd>${esc(c.model)}${c.rare?'　★珍しいカード':''}</dd></dl></div><div class="row"><button data-act="close">閉じる</button></div>`}
+  if(m.type==='offer'){
+    return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id)})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
+  if(m.type==='result'){const r=S.res;
+    const row=(P,x,who)=>{const sv=P.eco.find(id=>strongIn(C[id],r.tag));const why=r.tag==='穏やか'?'実りの季節で数を増やした':x.ok?`${r.tag}に強い「${C[sv].name}」がいた`:`${r.tag}に強いカードがなかった`;
+      return `<div class="res-row ${x.d<0?'ng':x.d>0?'ok':'ev'}"><b>「${esc(P.species)}」${who}</b><span class="v">${x.d<0?x.d:x.d>0?'+'+x.d:'±0'}</span><small>${esc(why)}　→ 個体 ${P.pop}</small></div>`};
+    const last=S.round>=ROUNDS||S.me.pop<=0||S.cpu.pop<=0;
+    return `<h3>${esc(EVN(r.tag))}（${r.tag}）の淘汰</h3>${row(S.me,r.me,'あなた')}${row(S.cpu,r.cpu,OPP())}<div class="row"><button class="main" data-act="resok">${S.me.pop<=0||S.cpu.pop<=0?'結果へ':S.round>=ROUNDS?'決戦へ':'次の期へ'}</button></div>`}
+  if(m.type==='intro'){const b=S.b;
+    return `<h3>決戦</h3><div class="rules"><p>毎ターン、<b>攻めと守りを1枚ずつ</b>伏せて同時に出す。</p><p>あなたの攻めは相手の守りに、相手の攻めはあなたの守りに当たる。<b>同じ色</b>なら破って <b>−2</b>、違えば防がれる。</p>${MRULE()}<p>相手の生態は伏せられている。手がかりは<b>痕跡</b>と、出てきたカード。<b>素早い</b>方が先に当たり、相手が倒れたら相手の攻めは届かない。</p><p>決戦の始めに個体<b>+${BATTLE_BONUS}</b>。${MAXTURN}ターンで決着しなければ、個体の多い方が勝ち。</p>${b.startLines.length?`<p style="color:#ffcfa0">${esc(b.startLines.join(' ／ '))}</p>`:''}</div><div class="row"><button class="main" data-act="introgo">始める</button></div>`}
+  if(m.type==='crt'){const P=m.id==='me'?S.me:S.cpu;const g=P.gaku?GK[P.gaku]:null;let h='';
+    if(g)h+=`<div class="det"><div class="art"><img src="${gimg(g.id)}" alt=""></div><dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>`;
+    else h+=`<h3>「${esc(P.species)}」</h3><p class="sub">学名 未記載。生態のカードの特徴が学名のレシピに合うと、学名がつく。</p>`;
+    if(m.id==='me')h+=`<p class="sub">いまの特徴：${esc([...new Set(P.eco.flatMap(id=>C[id].traits))].join('・')||'なし')}</p>`;
+    else{const t=traces(P);h+=`<p class="sub">痕跡：${t.map(x=>trHTML(x,'sm')+TRACE_N[x]).join('　')||'なし'}${P.fossils.length?`<br>退化したカード：${esc(P.fossils.map(id=>C[id].name).join('・'))}`:''}</p>`}
+    const f=m.id==='cpu'||inBattle()?[]:gakuFormed(P).filter(x=>x.id!==P.gaku);
+    if(f.length)h+=`<p class="sub">ほかに満たしている学名（タップで切り替え）</p><div class="glist">${f.map(x=>`<button data-act="gswitch" data-id="${x.id}"><img src="${gimg(x.id)}" alt=""><span>${esc(x.name)}</span></button>`).join('')}</div>`;
+    return h+`<div class="row"><button data-act="close">閉じる</button></div>`}
+  if(m.type==='log'){const e=S.b.log[0];return `<h3>ターン${e.t}の記録</h3><div class="log">${e.lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div><div class="row"><button data-act="close">閉じる</button></div>`}
+  if(m.type==='end'){const b=S.b;let t;
+    if(!b)t=S.me.pop<=0&&S.cpu.pop<=0?'両方の種が絶滅した':S.me.pop<=0?'あなたの種は絶滅した':`${OPP()}の種は絶滅した`;
+    else t=b.winner==='A'?`「${S.me.species}」が頂点に立った`:b.winner==='B'?`「${S.cpu.species}」が頂点に立った`:'引き分け';
+    return `<h3 style="text-align:center;font-size:21px">${esc(t)}</h3>${b?`<p class="sub" style="text-align:center">残りの個体　あなた ${Math.max(0,b.A.pop)} ・ ${OPP()} ${Math.max(0,b.B.pop)}</p><details><summary style="font-size:12px;color:var(--muted)">全ターンの記録</summary><div class="log">${b.log.slice().reverse().map(e=>`<div><b>ターン${e.t}</b></div>${e.lines.map(l=>`<div class="hl">${esc(l)}</div>`).join('')}`).join('')}</div></details>`:''}<div class="row" style="justify-content:center">${NET.role==='solo'?'<button class="main" data-act="start">もう一度</button>':NET.role==='host'?'<button class="main" data-act="rematch">もう一度対戦</button>':''}<button class="ghost" data-act="home">タイトルへ</button></div>`}
+  if(m.type==='rules')return `<h3>遊び方</h3><div class="rules">
+   <p><b>5つの期</b>を生き延びて、最後の<b>決戦</b>で相手の種を倒す。個体が0になると絶滅。</p>
+   <p>毎期、山から3枚めくって1枚を手札にもらい、手札から1枚を<b>生態</b>（5枠）に入れられる。手札は${HAND}枚まで。</p>
+   <p>期の終わりに<b>淘汰</b>。その季節に強いカードが生態に1枚もないと −1。実りの季節は +1。第3期は大災害で −2。次の期は予兆で2択まで分かる。</p>
+   <p>生態のカードの特徴がレシピに合うと<b>学名</b>がつき、決戦で効く力を得る。</p>
+   <p>相手の生態は伏せられている。手がかりは<b>痕跡</b>（顎や爪など、目に見える武器が体に残す跡）と学名。毒や感覚のような見えない力は痕跡を残さない。</p>
+   <p><b>決戦</b>：攻めと守りを1枚ずつ伏せて同時に出す。攻めと守りが<b>同じ色</b>なら破って −2、違えば防がれる。素早い方が先に当たる。最大${MAXTURN}ターン。</p>${MRULE()}
+   <p>${ic('毒')}毒：2ターン、ターンの終わりに −1。${ic('すくみ')}すくみ：次のターン攻めを出せない。${ic('目くらみ')}目くらみ：次のターン、手を先に見せる。${ic('のぞき見')}のぞき見：相手の伏せカードを1枚見る。</p></div><div class="row"><button data-act="close">閉じる</button></div>`;
+  return '';
+}
+
+/* ---------- 学名の演出 ---------- */
+let fxCtl=null;
+function playReveal(P,isOpp){return new Promise(res=>{
+  const g=GK[P.gaku];const el=$('#fx');const glow={銀:'#e6edf2',金:'#ffd36a',虹:'#d6a6ff'}[g.rar];
+  const n=g.conds.length;
+  el.innerHTML=`<div class="fx" style="--glow:${glow}"><div class="pre">${isOpp?OPP()+'の種の':''}特徴が噛み合う</div>${g.conds.map((t,i)=>{const a=i/n*2*Math.PI-Math.PI/2+.4;return `<div class="slip" style="--x:${Math.round(Math.cos(a)*115)}px;--y:${Math.round(Math.sin(a)*150)}px;--rot:${i%2?7:-7}deg">${esc(t)}</div>`}).join('')}</div>`;
+  const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
+  let done=false,stage=0;
+  const build=()=>{stage=1;const fx=el.firstElementChild;
+    const pts=Array.from({length:g.rar==='虹'?40:g.rar==='金'?28:18},()=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*220;return `<i class="pt" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;animation-delay:${Math.round(Math.random()*150)}ms"></i>`}).join('');
+    fx.innerHTML=`<div class="flash"></div><div class="aura ${g.rar}"></div>${pts}<div class="print r-${g.rar}"><div class="im"><img src="${gimg(g.id)}" alt=""><div class="shine"></div></div><div class="lb"><div class="lat"></div><div class="ja">${esc(g.name)}</div></div><span class="rk ${g.rar}">${g.rar}の学名</span></div><div class="cap"><b>「${esc(P.species)}」${isOpp?'（'+OPP()+'）':''}に学名がついた</b><span>${esc(g.eff)}</span></div><div class="tap">タップで続ける</div>`;
+    fx.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([25,40,90])}catch(e){}
+  };
+  const typeLat=()=>{const lat=el.querySelector('.lat');if(!lat)return;const s=g.latin;s.split('').forEach((ch,i)=>at(i*65,()=>{if(stage<2)lat.textContent=s.slice(0,i+1)}));at(s.length*65+120,finish)};
+  const finish=()=>{if(stage>=2)return;stage=2;const q=k=>el.querySelector(k);if(!q('.print'))build();q('.lat').textContent=g.latin;q('.ja').classList.add('on');q('.rk').classList.add('on');setTimeout(()=>{const c=q('.cap');c&&c.classList.add('on')},450);setTimeout(()=>{const t=q('.tap');t&&t.classList.add('on');done=true},900)};
+  at(1500,build);at(2300,typeLat);
+  fxCtl=()=>{if(done){T.forEach(clearTimeout);el.innerHTML='';fxCtl=null;res()}else if(Date.now()-t0>700){T.forEach(clearTimeout);if(stage===0)build();finish()}};
+  const t0=Date.now();
+})}
+
+/* ---------- 進行 ---------- */
+let toastT=null;
+function toast(msg,ms=1900){const el=$('#toast');el.innerHTML=`<div class="toast">${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>el.innerHTML='',ms)}
+const OPP=()=>S&&S.mode==='cpu'?'Claude':'相手';
+let GM=null; /* 状態の本体(ひとり用とホストだけが持つ) */
+let fxQ=Promise.resolve();
+const queue=f=>{fxQ=fxQ.then(f).catch(e=>console.error(e));return fxQ};
+const snap=x=>JSON.parse(JSON.stringify(x));
+/* 操作を送る */
+function send(a){
+  if(NET.role==='guest'){if(!NET.online){toast('通信が切れている。つながるまで待つ');return}NET.be.send(NET.code,a);U.waitAck=true;render();return}
+  if(!GM)return;
+  const ok=applyAction(GM,'me',a);
+  if(!ok){render();return}
+  autopilot(GM);commit();
+}
+function commit(){
+  GM.seq=(GM.seq||0)+1;
+  if(NET.role==='host')NET.be.publish(NET.code,JSON.stringify(GM));
+  onState(snap(GM));
+}
+function onState(nv){
+  const prev=S&&S.phase&&S.phase!=='title'&&S.phase!=='lobby'?S:null;
+  if(prev&&nv.seq!=null&&prev.seq!=null&&nv.seq<prev.seq)return;
+  S=nv;U.waitAck=false;
+  if(!S.me.offer)U.offerSel=null;
+  if(U.sel&&!S.me.hand.includes(U.sel)){U.sel=null;U.replace=false}
+  if(prev&&S.phase==='setup'&&prev.phase!=='setup'){const nm=U.name;fxQ=Promise.resolve();resetU();U.name=nm||pick(NAMES);renderModal()}
+  if(prev&&!(S.phase==='setup'&&prev.phase!=='setup')){
+    for(const who of ['me','cpu']){const a=prev[who],b=S[who];
+      if(b.gaku&&b.gaku!==a.gaku){const P=snap(b);queue(()=>playReveal(P,who==='cpu'))}
+      else if(who==='me'&&a.gaku&&!b.gaku)toast(`学名「${GK[a.gaku].name}」が外れた`)}
+    if(S.phase==='round'&&prev.phase==='round'&&S.round!==prev.round)U.evNew=true;
+    if(S.res&&(!prev.res||prev.res.round!==S.res.round))queue(()=>new Promise(res=>{U.resDone=res;openModal({type:'result',lock:true})}));
+    const pl=prev.b?prev.b.log.length:0;
+    if(S.b&&S.b.log.length>pl){const e=S.b.log[0];queue(()=>animateTurn(e))}
+    if(S.b&&prev.b){const a=prev.b.A.lastPeek,b=S.b.A.lastPeek;if(b!=null&&b!==a)toast(b?`のぞき見：「${C[b].name}」`:'のぞけなかった')}
+    if(S.phase==='round'&&prev.phase==='setup')U.evNew=true;
+  }else if(S.phase==='battle'&&!S.b.log.length)queue(()=>new Promise(res=>{U.resDone=res;openModal({type:'intro',lock:true})}));
+  if(S.phase==='end'&&!S.b&&(!prev||prev.phase!=='end'))queue(()=>{openModal({type:'end',lock:true})});
+  if(S.me.offer&&!U.mstack.some(m=>m.type==='offer'))openModal({type:'offer',lock:true});
+  if(!S.me.offer&&U.mstack.some(m=>m.type==='offer')){U.mstack=U.mstack.filter(m=>m.type!=='offer');renderModal()}
+  render();
+}
+function popDmg(who,n,heal){if(!n)return;const el=document.querySelector('.pl.'+who);if(!el)return;const d=document.createElement('div');d.className='dmg'+(heal?' heal':'');d.textContent=(heal?'+':'−')+n;el.appendChild(d);if(!heal)el.classList.add('hit');setTimeout(()=>{d.remove();el.classList.remove('hit')},1200)}
+async function animateTurn(e){
+  const card=id=>id?C[id]:null;
+  const pa={a:card(e.pa.a),d:card(e.pa.d)},pb={a:card(e.pb.a),d:card(e.pb.d)};
+  const p0={me:e.p0?e.p0.A:0,cpu:e.p0?e.p0.B:0};
+  U.bA=null;U.bD=null;U.focus=null;
+  U.anim={e,pa,pb,p0,stage:'flip',shown:0};render();
+  await sleep(750);
+  U.anim.stage='lanes';
+  for(let i=0;i<e.steps.length;i++){U.anim.shown=i+1;render();await sleep(900)}
+  if(!e.steps.length){render();await sleep(500)}
+  U.anim.stage='done';render();
+  popDmg('me',e.dA);popDmg('cpu',e.dB);
+  await new Promise(res=>{U.turnDone=res});
+}
+function nextTurn(){U.anim=null;U.bA=null;U.bD=null;U.focus=null;const f=U.turnDone;U.turnDone=null;render();f&&f()}
+
+/* ---------- 始め方 ---------- */
+function startSolo(){
+  NET.role='solo';fxQ=Promise.resolve();resetU();U.mstack=[];renderModal();
+  GM=newMatch('cpu');U.name=pick(NAMES);GM.cpu.species=GM.cpu.name=pick(NAMES.filter(x=>x!==U.name));
+  S=null;onState(snap(GM));
+}
+async function startHost(){
+  resetU();U.mstack=[];renderModal();
+  S={phase:'lobby',busy:true};render();
+  try{await netBackend()}catch(e){S={phase:'title'};render();toast('対戦の準備ができていない：'+e.message,3500);return}
+  NET.role='host';NET.code=newCode();
+  GM=newMatch('online');U.name=pick(NAMES);
+  await NET.be.create(NET.code,JSON.stringify(GM));
+  {const hu=new URL(roomURL(NET.code));hu.searchParams.set('host','1');history.replaceState(null,'',hu.toString())}
+  hostListen();
+  S={phase:'lobby'};render();
+}
+function hostListen(){
+  NET.be.onGuest(NET.code,v=>{const was=NET.guestIn;NET.guestIn=v;if(v&&!was){if(S&&S.phase==='lobby'){S=null;onState(snap(GM))}else render()}});
+  NET.be.onAction(NET.code,a=>{if(!GM)return;if(applyAction(GM,'cpu',a))commit();else NET.be.publish(NET.code,JSON.stringify(GM))});
+}
+async function joinRoom(code){
+  resetU();S={phase:'lobby',busy:true,joining:true};render();
+  try{await netBackend()}catch(e){S={phase:'title'};render();toast('つながらなかった：'+e.message,3500);return}
+  NET.code=code;
+  const isHost=new URLSearchParams(location.search).get('host')==='1';
+  if(!(await NET.be.exists(code))){S={phase:'title'};render();toast('その部屋は見つからない',3000);return}
+  if(isHost){
+    NET.role='host';GM=JSON.parse(await NET.be.getState(code));
+    S=null;hostListen();onState(snap(GM));return;
+  }
+  NET.role='guest';U.name=pick(NAMES);
+  NET.be.onState(code,str=>{const st=mirror(JSON.parse(str));if(!S||S.phase==='lobby')S=null;onState(st)});
+  await NET.be.joinGuest(code);
+}
+
+/* ---------- 操作 ---------- */
+async function act(el){
+  const a=el.dataset.act,id=el.dataset.id||el.dataset.card;
+  if(!a||a==='none')return;
+  const free=['rules','close','bg','detail','focus','trace','loginfo','nextturn','resok','introgo','share','copy','crt','hand','bcard','offersel','cancel','home'];
+  if((U.anim&&U.anim.stage!=='done'||U.waitAck)&&!free.includes(a))return;
+  switch(a){
+  case 'start':startSolo();return;
+  case 'host':startHost();return;
+  case 'home':location.href=location.pathname;return;
+  case 'share':{const url=roomURL(NET.code);if(navigator.share){navigator.share({title:'頂点への進化',text:'対戦しよう',url}).catch(()=>{})}else{navigator.clipboard&&navigator.clipboard.writeText(url);toast('URLをコピーした')}return}
+  case 'copy':{const url=roomURL(NET.code);try{await navigator.clipboard.writeText(url);toast('URLをコピーした')}catch(e){toast(url,4000)}return}
+  case 'rules':openModal({type:'rules'});return;
+  case 'close':case 'bg':closeModal();return;
+  case 'detail':openModal({type:'card',id});return;
+  case 'focus':U.focus={card:id};renderInfo();markFocus(id);return;
+  case 'trace':U.focus={trace:id};renderInfo();return;
+  case 'crt':openModal({type:'crt',id});return;
+  case 'loginfo':openModal({type:'log'});return;
+  case 'rename':{const cur=$('#spname').value;U.name=pick(NAMES.filter(x=>x!==cur));$('#spname').value=U.name;return}
+  case 'setpick':{const s=U.setupSel;if(s.includes(id))s.splice(s.indexOf(id),1);else if(s.length<2)s.push(id);U.focus={card:id};U.name=$('#spname').value;render();return}
+  case 'born':{const name=($('#spname').value||'').trim()||U.name;send({type:'born',name,picks:[...U.setupSel]});return}
+  case 'draw':send({type:'draw'});return;
+  case 'offersel':U.offerSel=id;renderModal();return;
+  case 'offertake':if(!U.offerSel)return;U.focus={card:U.offerSel};send({type:'take',id:U.offerSel});return;
+  case 'hand':U.sel=U.sel===id?null:id;U.focus={card:id};render();return;
+  case 'adopt':{if(!U.sel||S.me.adopted)return;
+    if(S.me.eco.length<ECO){const x=U.sel;U.sel=null;send({type:'adopt',id:x})}else{U.replace=true;render()}return}
+  case 'replace':{const x=U.sel;U.sel=null;U.replace=false;send({type:'adopt',id:x,replace:id});return}
+  case 'cancel':U.replace=false;render();return;
+  case 'discard':{if(!U.sel)return;const x=U.sel;U.sel=null;U.replace=false;send({type:'discard',id:x});return}
+  case 'endround':{if(S.me.hand.length>HAND){toast(`手札は${HAND}枚まで。1枚捨てる`);return}send({type:'end'});return}
+  case 'resok':{U.mstack=U.mstack.filter(m=>m.type!=='result');renderModal();
+    const f=U.resDone;U.resDone=null;
+    if(S.phase==='battle'&&S.res&&S.res.last&&!S.b.log.length&&!U.introShown){U.introShown=true;U.resDone=f;openModal({type:'intro',lock:true});return}
+    f&&f();return}
+  case 'introgo':{U.mstack=U.mstack.filter(m=>m.type!=='intro');renderModal();const f=U.resDone;U.resDone=null;render();f&&f();return}
+  case 'bcard':{const A=S.b.A,t=S.b.turn,c=C[id];U.focus={card:id};
+    if(U.anim||S.b.pend.A){renderInfo();return}
+    if(!ready(A,id,t)){toast('このカードは次のターンまで使えない');render();return}
+    if(c.kind==='atk'){if(A.stunNow){toast('すくみ：このターンは攻めを出せない');render();return}U.bA=U.bA===id?null:id}
+    else U.bD=U.bD===id?null:id;
+    render();return}
+  case 'peekbtn':send({type:'peek'});return;
+  case 'bgo':send({type:'pair',a:U.bA,d:U.bD});return;
+  case 'nextturn':nextTurn();return;
+  case 'showend':{const f=U.turnDone;U.turnDone=null;f&&f();openModal({type:'end',lock:true});return}
+  case 'rematch':{if(NET.role!=='host')return;const seq=GM.seq||0;GM=newMatch('online');GM.seq=seq;fxQ=Promise.resolve();U.mstack=[];renderModal();commit();return}
+  case 'gswitch':U.mstack=[];renderModal();send({type:'gswitch',id});return;
+  }
+}
+function markFocus(id){document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));document.querySelectorAll(`#app [data-card="${CSS.escape(id)}"]`).forEach(e=>e.classList.add('focus'))}
+
+/* 長押しで詳細。タップは通常の操作 */
+let lp=null;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-card]');if(!el)return;
+  lp={x:e.clientX,y:e.clientY,fired:false,t:setTimeout(()=>{if(!lp)return;lp.fired=true;openModal({type:'card',id:el.dataset.card})},420)}});
+document.addEventListener('pointermove',e=>{if(lp&&!lp.fired&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12){clearTimeout(lp.t);lp=null}});
+document.addEventListener('pointerup',()=>{if(!lp)return;if(!lp.fired){clearTimeout(lp.t);lp=null}else{const me=lp;setTimeout(()=>{if(lp===me)lp=null},400)}});
+document.addEventListener('pointercancel',()=>{if(lp&&!lp.fired){clearTimeout(lp.t);lp=null}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('click',e=>{
+  if(lp&&lp.fired){lp=null;return}
+  if(e.target.closest('#fx')){fxCtl&&fxCtl();return}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  if(el.dataset.act==='bg'&&e.target!==el)return;
+  act(el);
+});
+document.addEventListener('input',e=>{if(e.target.id==='spname')U.name=e.target.value});
+resetU();S={phase:'title'};render();
+(()=>{const q=new URLSearchParams(location.search).get('room');if(q)joinRoom(q.toUpperCase())})();
+
+</script></body></html>
