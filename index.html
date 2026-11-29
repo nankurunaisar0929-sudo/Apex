@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>頂点への進化 試作v2</title>
+<title>トッププレデター</title>
 <style>
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-display:swap;src:url(fonts/zkg-400.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(fonts/zkg-700.woff2) format("woff2")}
@@ -1026,7 +1026,7 @@ function render(){
   app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field">${inBattle()?arenaHTML():eventHTML()}</main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`;
   renderInfo();
 }
-function titleHTML(){return `<div class="title"><h1>頂点への<br>進化</h1><p>試作 v2</p><button class="main" data-act="host">ともだちと対戦</button><button data-act="start">ひとりで遊ぶ（Claudeと）</button><button class="ghost" data-act="rules">遊び方</button></div>`}
+function titleHTML(){return `<div class="title"><h1>トップ<br>プレデター</h1><p>試作 v2</p><button class="main" data-act="host">ともだちと対戦</button><button data-act="start">ひとりで遊ぶ（Claudeと）</button><button class="ghost" data-act="rules">遊び方</button></div>`}
 function setupHTML(){
   const n=U.setupSel.length;
   if(S.me.born)return `<div class="title"><h2 style="margin:0">「${esc(S.me.species)}」が生まれた</h2><p class="sub">${OPP()}が種を生み出すのを待っている…</p>${connHTML()}</div>`;
@@ -1331,7 +1331,7 @@ async function act(el){
   case 'start':startSolo();return;
   case 'host':startHost();return;
   case 'home':location.href=location.pathname;return;
-  case 'share':{const url=roomURL(NET.code);if(navigator.share){navigator.share({title:'頂点への進化',text:'対戦しよう',url}).catch(()=>{})}else{navigator.clipboard&&navigator.clipboard.writeText(url);toast('URLをコピーした')}return}
+  case 'share':{const url=roomURL(NET.code);if(navigator.share){navigator.share({title:'トッププレデター',text:'対戦しよう',url}).catch(()=>{})}else{navigator.clipboard&&navigator.clipboard.writeText(url);toast('URLをコピーした')}return}
   case 'copy':{const url=roomURL(NET.code);try{await navigator.clipboard.writeText(url);toast('URLをコピーした')}catch(e){toast(url,4000)}return}
   case 'rules':openModal({type:'rules'});return;
   case 'close':case 'bg':closeModal();return;
