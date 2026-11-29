@@ -311,7 +311,7 @@ body.hasart::before{display:none}
  .lane .gap{height:26px}.lane{padding:2px 0 4px}
  .hand{min-height:100px;padding-top:10px}
  #info{min-height:36px;padding:4px 9px;font-size:10.5px}
- .bar{padding-top:6px}.ev{padding:9px 14px}.ev .t{font-size:21px}
+ .bar{padding-top:6px}
 }
 .roomcode{font-family:"Space Mono",monospace;font-size:34px;letter-spacing:.3em;padding:6px 14px 6px 22px;border:1.5px dashed #6b5e48;border-radius:12px;color:var(--paper);margin:6px 0}
 .conn{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#9fd08a;white-space:nowrap}
@@ -447,6 +447,21 @@ body.evon::before{animation:evpulse 3.5s ease-in-out infinite alternate}
 @keyframes gkinR{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes gkout{to{opacity:0;transform:translateY(-14px)}}
 @keyframes gkslam{from{transform:scale(1.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+
+/* 環境の箱(コンパクト版。気配も中に入れる) */
+.ev{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;text-align:left;max-width:370px;padding:9px 12px 8px}
+.ev .evi{font-size:28px;margin:0;grid-row:1}
+.ev .evi .ic{width:30px;height:30px}
+.ev .evm{min-width:0}
+.ev .t{font-size:19px;margin:0;line-height:1.25;display:flex;align-items:baseline;gap:8px}
+.ev .t small{font-size:10.5px;font-weight:400;color:var(--muted);letter-spacing:.1em}
+.ev .r{font-size:12px;margin-top:1px;padding-top:0;border-top:0;color:#e6d8b8}
+.ev .om{grid-column:1/-1;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff1a;display:flex;flex-direction:column;gap:3px}
+.ev .oml{font-size:11.5px;color:#e2d4b4;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;line-height:1.4}
+.ev .oml .ol{font-size:10px;color:var(--muted);letter-spacing:.08em;margin-right:2px}
+.ev .oml .hn{white-space:nowrap}
+.ev .oml .hn .ic{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+.ev .oml i{font-style:normal;font-size:10px;color:var(--muted)}
 </style></head><body><div id="app"></div><div id="modal"></div><div id="fx"></div><div id="toast"></div>
 <script>
 /* ===== 頂点への進化 v2 エンジン(DOMなし) ===== */
@@ -528,28 +543,28 @@ const EFF={
  heal:'破ったら自分+1',wave:'守りの効果を消し、防がれても1通る',learn:'相手が前のターンに出した守りの型も破る',
  poisonP:'破ったら相手は毒',stunP:'破ったら相手はすくむ',peekP:'破ったら、のぞき見',peekB:'防がれても、のぞき見',
  ctrAlways:'防いでも破られても反撃1',cap1:'破られても受けるのは1まで',ctr1:'防いだら反撃1',ctr2:'防いだら反撃2',
- healB:'防いだら自分+1',poisonB:'防いだら相手は毒',dazzleB:'防いだら相手は目くらみ',crypto:'必ず破られるが、受けるのは1まで',hop:'防いだら反撃1。破られても受けるのは1まで',pierceEsc:'「逃げる」守りも破る'
+ healB:'防いだら自分+1',poisonB:'防いだら相手は毒',dazzleB:'防いだら相手は目くらみ',crypto:'必ず破られるが、受けるのは1まで',hop:'防いだら反撃1。破られても受けるのは1まで',pierceEsc:'「逃げる」守りも破る',pierceGuard:'「耐える」守りも破る',pierceHide:'「隠れる」守りも破る',poisonHit:'破られたら、相手は毒',stunHit:'破られたら、相手はすくむ',dazzleHit:'破られたら、相手は目くらみ'
 };
 /* 覚醒: 決戦4ターン目の異変が、そのカードの得意な環境なら目覚める。why は習性 */
 const AWAKEN={
  lure:{eff:'pierceEsc',why:'闇では光に、獲物が自分から寄ってくる'},
- heat:{eff:'p3',why:'闇の中でも、体温がくっきり浮かぶ'},
- smell:{eff:'peekP',why:'雪の下の獲物まで嗅ぎ当てる'},
- echo:{eff:'peekP',why:'闇の中ほど、音がよく返ってくる'},
- dive:{eff:'p3',why:'荒れた地上で、逃げ場のない獲物を狙う'},
- scatter:{eff:'stunP',why:'寒さで固まった群れを、散り散りにする'},
- bomb:{eff:'ctr2',why:'熱で、噴射がさらに激しくなる'},
- quill:{eff:'ctrAlways',why:'食いついた相手にも、棘が刺さる'},
- stolen:{eff:'poisonB',why:'水辺の毒ガエルを食べて、毒が濃くなる'},
- autotomy:{eff:'cap1',why:'尾を囮にして、逃げ切る'},
- sprint:{eff:'hop',why:'飢えた捕食者を、持久力で振り切る'},
- fly:{eff:'ctr1',why:'地面が荒れても、空は安全'},
- glowslime:{eff:'ctr1',why:'息苦しい水の中で、粘液が厚くなる'},
- dark:{eff:'dazzleB',why:'闇と、見分けがつかなくなる'},
- counter:{eff:'ctr1',why:'闇の中では、光の消し方が完璧になる'},
+ echo:{eff:'pierceEsc',why:'闇の中ほど、逃げる羽音がよく返ってくる'},
+ smell:{eff:'pierceEsc',why:'雪に残る匂いを、どこまでも追う'},
+ heat:{eff:'pierceGuard',why:'硬い体の下に通う、体温の急所を見抜く'},
+ scatter:{eff:'pierceGuard',why:'寒さで固まった群れを、まとめて崩す'},
+ dive:{eff:'pierceHide',why:'荒れた地上で、隠れた獲物も空から見える'},
+ autotomy:{eff:'cap1',why:'尾を囮にして、致命傷を避ける'},
  glass:{eff:'cap1',why:'濁った水で、急所を捉えさせない'},
- leaf:{eff:'healB',why:'飢えた捕食者の目も、あざむき続ける'},
- burrow:{eff:'cap1',why:'地中の息苦しさに、慣れている'},
+ burrow:{eff:'cap1',why:'地中の奥へ、息苦しさに慣れた体で逃げこむ'},
+ dark:{eff:'cap1',why:'闇にまぎれて、深手を避ける'},
+ fly:{eff:'cap1',why:'地面が荒れても、空へ逃げられる'},
+ quill:{eff:'ctrAlways',why:'食いついた相手にも、棘が刺さる'},
+ sprint:{eff:'hop',why:'飢えた捕食者を、持久力で振り切る'},
+ stolen:{eff:'poisonHit',why:'水辺の毒ガエルを食べて毒が濃くなり、食べた相手に回る'},
+ bomb:{eff:'stunHit',why:'つかまれた瞬間、熱い噴射を浴びせる'},
+ leaf:{eff:'stunHit',why:'見破られた瞬間、驚かせる模様を広げる'},
+ glowslime:{eff:'dazzleHit',why:'息苦しい水の中で、光る粘液を浴びせる'},
+ counter:{eff:'dazzleHit',why:'闇の中で、いきなり強く光って目をくらます'},
 };
 /* 体に出る特徴 → 痕跡 */
 const TRACE={顎:'噛',牙:'牙',鉤爪:'爪',大きな体:'足',鎌:'鎌',締めつけ:'這',飛翔:'羽',群れ:'群',打撃:'砕'};
@@ -794,6 +809,8 @@ function pierces(s,atk,o,def,t){
   const cats=[PAIR[atk.cat]];
   if(E(atk,'learn')&&s.prevDef)cats.push(s.prevDef.cat);
   if(E(atk,'pierceEsc'))cats.push('逃');
+  if(E(atk,'pierceGuard'))cats.push('堅');
+  if(E(atk,'pierceHide'))cats.push('隠');
   if(cats.includes(def.cat))return true;
   if(t===1&&has(s,'g8')){fire(s,'g8');return true}
   if(has(s,'g19')&&o.poison>0){fire(s,'g19');return true}
@@ -819,6 +836,7 @@ function vsDef(S,s,atk,o,def,t,L){
       if(cap||has(o,'g24'))d=Math.min(d,1)}
     o._in+=d;L.push(`${s.P.name}の「${atk.name}」が「${def.name}」を破った ${d}`);
     if(!ignore&&E(def,'ctrAlways')){if(has(s,'g18'))fire(s,'g18');else{s._in+=1;L.push(`「${def.name}」の反撃 1`)}}
+    if(!ignore){if(E(def,'poisonHit'))setPoison(s,2,L);if(E(def,'stunHit'))setStun(s,L);if(E(def,'dazzleHit'))setDazzle(s,L)}
     if(has(o,'g31')&&hasAny(atk.traits,['顎','丸呑み'])){fire(o,'g31');setPoison(s,2,L)}
     if(has(o,'g5')){fire(o,'g5');setPoison(s,2,L)}
     afterPierce(S,s,atk,o,def,L,t);
@@ -919,15 +937,14 @@ function finish(S){const b=S.b,a=b.A,o=b.B;let w;
   b.winner=w;S.phase='end'}
 
 /* ===== CPU(決戦) =====
- 見えている情報だけで読む: 出たカード・のぞき見・痕跡。見えていない枠は全カードからの推測 */
+ 見えている情報だけで読む: 出たカード・のぞき見。見えていない枠は全カードからの推測 */
 const ATK_BASE=CARDS.filter(c=>c.kind==='atk'),DEF_BASE=CARDS.filter(c=>c.kind==='def');
 function oppModel(s,o,t){
   const hiddenN=o.P.eco.filter(id=>!s.known.includes(id)).length;
   const atks=[],defs=[];
   for(const id of s.known){if(!ready(o,id,t))continue;(C[id].kind==='atk'?atks:defs).push({c:effc(o,C[id]),w:1+.35*((s.seenN||{})[id]||0)})}
   if(hiddenN){
-    const tr=traces(o.P);
-    const pool=ATK_BASE.filter(c=>{const k=traceOf(c);return !k||tr.includes(k)});
+    const pool=ATK_BASE;
     pool.forEach(c=>atks.push({c,w:hiddenN*.45/pool.length}));
     DEF_BASE.forEach(c=>defs.push({c,w:hiddenN*.55/DEF_BASE.length}));
   }
@@ -1187,6 +1204,49 @@ glowslime:'コウモリダコは襲われると、腕の先から光る粘液を
 crypto:'クマムシは乾くと体を縮めて「乾眠」に入り、真空や強い放射線、極端な寒さにも耐える。水を与えると動き出す。',
 fly:'鳥の骨は中が空洞で、すき間に細い支えの柱が通っている。軽くて丈夫な骨が、飛ぶことを支えている。',
 };
+/* 学名カードの豆知識(もとになった生き物の習性) */
+const GTIPS={
+g1:'リカオンは群れで長い距離を追い続け、獲物を疲れさせて仕留める。狩りの成功率は肉食獣の中でも高いとされる。',
+g2:'ワニガメの舌の先には、ミミズのような赤い突起がある。口を開けてこれを動かし、寄ってきた魚に噛みつく。',
+g3:'ディノニクスの後ろ足には、鎌のような長い鉤爪があった。大きな獲物の化石と一緒に複数の個体が見つかり、群れで狩った説がある。',
+g4:'グリプトドンは車ほどの大きさのアルマジロの仲間。甲羅は千枚を超える骨の板が組み合わさってできていた。',
+g5:'ヒョウモンダコの唾液には、フグと同じ猛毒テトロドトキシンが含まれる。危険を感じると、青い輪の模様が鮮やかに浮かび上がる。',
+g6:'アフリカハゲコウは死骸をあさる大型のコウノトリ。頭に羽毛が少ないのは、死骸に頭を入れても汚れにくいためと考えられている。',
+g7:'ホウライエソは体の発光器で獲物を誘う深海魚。牙が長すぎて口に収まらず、口を閉じても外にはみ出している。',
+g8:'トタテグモは巣穴の入り口に、糸と土で作った扉をつける。扉の裏で待ち、虫の足音の振動を感じると飛び出して捕らえる。',
+g9:'ホッキョクギツネは、雪の下を動く小動物の音を聞き分ける。高く跳び上がり、頭から雪に突っ込んで捕まえる。',
+g10:'ダルマザメは大きな魚やクジラに吸いつき、体をひねって、クッキーの型抜きのように丸く肉をえぐり取る。',
+g11:'チーターは時速100km近くまで加速できる、陸で最も速い動物。ただし全力で走れるのは数百メートルほど。',
+g12:'エメラルドツリーボアは、口のまわりのくぼみで獲物の体温を感じ取る。暗闇でも狙いを外さず、巻きついて締めつける。',
+g13:'ハキリアリの女王は、一生のうちに数百万の卵を産むといわれる。働きアリは切り取った葉で菌を育て、それを食べて暮らす。',
+g14:'オオタカは森の木々の間を縫うように速く飛び、鳥やウサギを足の爪でつかんで仕留める。昔から鷹狩りにも使われてきた。',
+g15:'イタチザメはなんでも食べることで知られる。ギザギザの歯で、ウミガメの硬い甲羅まで噛み砕く。',
+g16:'ミツアナグマはヘビの毒に強く、コブラに噛まれて倒れても、しばらくして起き上がった例が知られている。',
+g17:'カモノハシのくちばしは、獲物の筋肉が出すかすかな電気を感じ取る。オスは後ろ足に毒の蹴爪を持つ。',
+g18:'メンフクロウの羽のふちは櫛のようにギザギザで、羽音がほとんどしない。真っ暗闇でも、音だけで獲物の位置をつかむ。',
+g19:'ピラニアは群れで襲うイメージが強いが、群れるのは自分の身を守るためという研究もある。三角の鋭い歯が上下でかみ合う。',
+g20:'ハナグモは花の上でじっと待ち、蜜を吸いに来た虫を毒で素早く仕留める。仲間には、花の色に合わせて体の色を変える種もいる。',
+g21:'テリジノサウルスの前足の爪は、1m近くにもなる。植物を食べていたと考えられ、爪は枝を引き寄せるのに使ったとみられる。',
+g22:'ヘビクイワシは長い脚で、ヘビの頭を一瞬で蹴りつけて仕留める。蹴りには体重の数倍の力がかかるという研究がある。',
+g23:'ザトウクジラは仲間と協力して、魚の群れのまわりに泡の輪を作って閉じこめ、下から一気に丸呑みにする。',
+g24:'ダイオウグソクムシは、ほとんど食べずに何年も生きる。鳥羽水族館の個体は、5年以上何も食べなかった。',
+g25:'オオベッコウバチは毒針でタランチュラを麻痺させ、巣に運んで卵を産みつける。幼虫は生きたままのクモを食べて育つ。',
+g26:'デンキナマズは、体の発電器官から数百ボルトの電気を出す。獲物をしびれさせたり、身を守ったりするのに使う。',
+g27:'キクガシラコウモリは、鼻のまわりの葉のようなひだから超音波を出す。はね返ってくる音で、暗闇の虫の位置をつかむ。',
+g28:'ホラアナライオンは、氷河期のヨーロッパにいた大型のライオン。当時の人々が描いた洞窟の壁画にも姿が残っている。',
+g29:'ユキヒョウは「山の幽霊」と呼ばれるほど人目につかない。長く太い尾は、岩場でバランスを取るのにも、寝るときの襟巻きにもなる。',
+g30:'ヤマアラシの針は、抜けやすく、先にかえしがあるので刺さると抜けにくい。針を飛ばすことはできない。',
+g31:'ツチハンミョウは危険を感じると、脚の関節から毒を含む液を出す。人の皮膚につくと水ぶくれになる。',
+g32:'ダナダコイカは、腕の先に大きな発光器を持つ。獲物に向けて強く光らせ、目をくらませるとも考えられている。',
+g33:'カブトエビの卵は、乾いた土の中で何年も生き延びる。雨で水たまりができると孵化し、短い期間で育って卵を残す。',
+g34:'ギガノトサウルスは全長12mを超えたと推定される、ティラノサウルスに並ぶ最大級の肉食恐竜。',
+g35:'モササウルスは恐竜時代の海の頂点にいた、巨大なトカゲの仲間。口の奥にも歯があり、捕らえた獲物を逃がさずに呑みこんだ。',
+g36:'リヴィアタンは約1000万年前の海にいた、マッコウクジラの仲間。歯は長さ36cmにもなり、ほかのクジラを襲っていたと考えられている。',
+g37:'メガラニアはオーストラリアにいた史上最大級の陸のトカゲ。全長は5m以上とも推定され、毒を持っていた可能性も指摘されている。',
+g38:'スピノサウルスは背中に大きな帆を持つ肉食恐竜。水辺で魚を主に食べ、泳ぎも得意だったという説が有力になってきた。',
+g39:'ハルパゴルニスワシは、ニュージーランドにいた史上最大級のワシ。自分より何倍も重い飛べない鳥、モアを狩っていたと考えられている。',
+g40:'この学名だけは、実在の生き物ではない。顎も鉤爪も毒も翼も持つ、すべての捕食者の頂点として作られた。',
+};
 
 /* ===== UI ===== */
 const $=s=>document.querySelector(s);
@@ -1290,7 +1350,7 @@ function plHTML(who){
   if(bs&&isAwk(bs,(bs.awk||[])[0]))pills.push(`<span class="pill awkp">目覚め${bs.awk.length}</span>`);
   if(fastVis)pills.push(`<span class="pill fast">${ic('素早い')}素早い</span>`);
   let right='';
-  if(who==='cpu'){const t=traces(P);right=`<div class="traces"><small>痕跡</small><div>${t.length?t.map(x=>`<span data-act="trace" data-id="${x}">${trHTML(x)}</span>`).join(''):'<small>なし</small>'}</div>${bs?'':`<small>生態${P.eco.length}・手札${P.hand.length}</small>`}</div>`}
+  if(who==='cpu'&&!bs)right=`<div class="traces"><small>生態${P.eco.length}・手札${P.hand.length}</small></div>`;
   return `<section class="pl ${who}" data-act="crt" data-id="${who}">${port}<div class="who"><div class="nm">${esc(P.species)}<small>${who==='me'?'あなた':OPP()}</small></div>${gk}<div class="popl">個体 <b>${Math.max(0,pop)}</b>${pips(Math.max(0,pop),bs?MAXPOP+BATTLE_BONUS:MAXPOP)}${pills.join('')}</div></div>${right}</section>`;
 }
 function render(){
@@ -1338,19 +1398,26 @@ function oppRow(){
   const B=S.b.B,A=S.b.A,t=S.b.turn;
   return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可',awk:isAwk(B,id)}):backMC(42)).join('')}</div>`;
 }
+const ecoW=()=>Math.max(46,Math.min(70,Math.floor((Math.min(innerWidth,480)-24-4*6-14)/5)));
 function myRow(){
   if(inBattle())return '';
   const me=S.me;
-  return `<div class="ecorow ${U.replace?'pickme':''}"><span class="lbl">生態</span>${me.eco.map(id=>mcHTML(C[id],{act:U.replace?'replace':'focus',awkh:awkHint(C[id])})).join('')}${Array(Math.max(0,ECO-me.eco.length)).fill(slotMC()).join('')}</div>`;
+  return `<div class="ecorow ${U.replace?'pickme':''}"><span class="lbl">生態</span>${me.eco.map(id=>mcHTML(C[id],{w:ecoW(),act:U.replace?'replace':'focus',awkh:awkHint(C[id])})).join('')}${Array(Math.max(0,ECO-me.eco.length)).fill(slotMC(ecoW())).join('')}</div>`;
 }
+const HINT={寒冷:'薄氷が張りはじめた',灼熱:'風が熱を帯びてきた',渇水:'川の水が減ってきた',洪水:'上流で雨が続く',暗闇:'日が短くなってきた',獲物不足:'群れの足跡が遠のく',穏やか:'木の実がふくらむ',噴火:'地面がほのかに温かい',隕石:'夜空に見慣れぬ光',地震:'鳥がいっせいに飛び立つ',酸欠:'水面に泡が浮く'};
+const hintsHTML=tags=>tags.map(t=>`<span class="hn">${ic(t)}${HINT[t]||t}</span>`).join('<i>か</i>');
 function eventHTML(){
   const ev=S.event,dis=ev.type==='disaster';const info=dis?DISASTERS[ev.tag]:ENV_INFO[ev.tag];
-  const rule=dis?`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−2</b>`:ev.tag==='穏やか'?'全員 個体 <b>+1</b>':`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−1</b>`;
+  const rule=dis?`<b>${ev.tag}</b>に強いカードがないと <b>−2</b>`:ev.tag==='穏やか'?'全員 個体 <b>+1</b>':`<b>${ev.tag}</b>に強いカードがないと <b>−1</b>`;
   const om=nextOmen(S);
-  const omen=om?`次の期の予兆　<b>${om.tags.map(t=>ic(t)+EVN(t)+'（'+t+'）').join(' か ')}</b>`:'この期が終わると決戦';
-  const disOm=(S.round<DISASTER_ROUND?`<br>大災害の予兆　<b>${S.disasterOmen.map(t=>ic(t)+t).join(' か ')}</b>`:'')+evOmenHTML();
-  const nw=U.evNew;U.evNew=false;return `<div class="ev ${dis?'dis':''} ${nw?'new':''}"><div class="k">第${S.round}期${dis?'　大災害':''}</div><div class="evi">${ic(ev.tag)}</div><div class="t">${esc(info.ev)}</div><div class="d">${esc(info.d)}</div><div class="r">${rule}</div></div><div class="omen">${omen}${disOm}</div>`;
+  const lines=[];
+  if(om)lines.push(`<div class="oml"><span class="ol">${om.type==='disaster'?'大災害の気配':'次の期の気配'}</span>${hintsHTML(om.tags)}</div>`);
+  else lines.push(`<div class="oml"><span class="ol">この期が終わると決戦</span></div>`);
+  if(S.round<DISASTER_ROUND-1)lines.push(`<div class="oml"><span class="ol">大災害の気配</span>${hintsHTML(S.disasterOmen)}</div>`);
+  const nw=U.evNew;U.evNew=false;
+  return `<div class="ev ${dis?'dis':''} ${nw?'new':''}"><div class="evi">${ic(ev.tag)}</div><div class="evm"><div class="t">${esc(info.ev)}<small>第${S.round}期${dis?'・大災害':''}</small></div><div class="r">${rule}</div></div><div class="om">${lines.join('')}</div></div>`;
 }
+
 function handHTML(){
   if(inBattle()){
     const A=S.b.A,t=S.b.turn;const ids=A.P.eco;
@@ -1625,7 +1692,7 @@ function modalBody(m){
       <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>${AWAKEN[c.base]?`<dt>覚醒</dt><dd class="awkdd">${awkLine(c)}</dd>`:''}
       <dt>強い季節</dt><dd class="chips">${c.env.length?c.env.map(envChip).join(''):'<span class="none">なし</span>'}</dd>
       <dt>特徴</dt><dd class="chips">${c.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</dd>
-      ${c.kind==='atk'?`<dt>痕跡</dt><dd class="dmute">${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd class="dmodel"><b>${esc(c.model)}</b>${c.rare?'　<span class="gem">★</span><small>珍しいカード</small>':''}</dd></dl></div>${TIPS[c.id]?`<div class="tipbox"><span class="tiph">${ic('のぞき見')}豆知識</span>${esc(TIPS[c.id])}</div>`:''}<div></div><div class="row"><button data-act="close">閉じる</button></div>`}
+      <dt>もとになった生き物</dt><dd class="dmodel"><b>${esc(c.model)}</b>${c.rare?'　<span class="gem">★</span><small>珍しいカード</small>':''}</dd></dl></div>${TIPS[c.base]?`<div class="tipbox"><span class="tiph">${ic("のぞき見")}豆知識</span>${esc(TIPS[c.base])}</div>`:''}<div></div><div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='offer'){
     return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id),awkh:awkHint(C[id])})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
   if(m.type==='result'){const r=S.res;
@@ -1636,10 +1703,10 @@ function modalBody(m){
   if(m.type==='intro'){const b=S.b;
     return `<h3>決戦</h3><div class="rules"><p>毎ターン、<b>攻めと守りを1枚ずつ</b>伏せて同時に出す。</p><p>あなたの攻めは相手の守りに、相手の攻めはあなたの守りに当たる。<b>同じ色</b>なら破って <b>−2</b>、違えば防がれる。</p>${MRULE()}<p>相手の生態は伏せられている。手がかりは<b>痕跡</b>と、出てきたカード。<b>素早い</b>方が先に当たり、相手が倒れたら相手の攻めは届かない。</p><p>決戦の始めに個体<b>+${BATTLE_BONUS}</b>。${MAXTURN}ターンで決着しなければ、個体の多い方が勝ち。</p>${introEvHTML()}${b.startLines.length?`<p style="color:#ffcfa0">${esc(b.startLines.join(' ／ '))}</p>`:''}</div><div class="row"><button class="main" data-act="introgo">始める</button></div>`}
   if(m.type==='crt'){const P=m.id==='me'?S.me:S.cpu;const g=P.gaku?GK[P.gaku]:null;let h='';
-    if(g)h+=`<div class="det">${gkHTML(g,150)}<dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>`;
+    if(g)h+=`<div class="det">${gkHTML(g,150)}<dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>${GTIPS[g.id]?`<div class="tipbox"><span class="tiph">${ic('のぞき見')}豆知識</span>${esc(GTIPS[g.id])}</div>`:''}`;
     else h+=`<h3>「${esc(P.species)}」</h3><p class="sub">学名 未記載。生態のカードの特徴が学名のレシピに合うと、学名がつく。</p>`;
     if(m.id==='me')h+=`<p class="sub">いまの特徴：${esc([...new Set(P.eco.flatMap(id=>C[id].traits))].join('・')||'なし')}</p>`;
-    else{const t=traces(P);h+=`<p class="sub">痕跡：${t.map(x=>trHTML(x,'sm')+TRACE_N[x]).join('　')||'なし'}${P.fossils.length?`<br>退化したカード：${esc(P.fossils.map(id=>C[id].name).join('・'))}`:''}</p>`}
+    else if(P.fossils.length)h+=`<p class="sub">退化したカード：${esc(P.fossils.map(id=>C[id].name).join('・'))}</p>`;
     const f=m.id==='cpu'||inBattle()?[]:gakuFormed(P).filter(x=>x.id!==P.gaku);
     if(f.length)h+=`<p class="sub">ほかに満たしている学名（タップで切り替え）</p><div class="glist">${f.map(x=>`<button data-act="gswitch" data-id="${x.id}"><img src="${gimg(x.id)}" alt=""><span>${esc(x.name)}</span></button>`).join('')}</div>`;
     return h+`<div class="row"><button data-act="close">閉じる</button></div>`}
@@ -1651,10 +1718,10 @@ function modalBody(m){
   if(m.type==='rules')return `<h3>遊び方</h3><div class="rules">
    <p><b>5つの期</b>を生き延びて、最後の<b>決戦</b>で相手の種を倒す。個体が0になると絶滅。</p>
    <p>毎期、山から3枚めくって1枚を手札にもらい、手札から1枚を<b>生態</b>（5枠）に入れられる。手札は${HAND}枚まで。</p>
-   <p>期の終わりに<b>淘汰</b>。その季節に強いカードが生態に1枚もないと −1。実りの季節は +1。第3期は大災害で −2。次の期は予兆で2択まで分かる。</p>
+   <p>期の終わりに<b>淘汰</b>。その季節に強いカードが生態に1枚もないと −1。実りの季節は +1。第3期は大災害で −2。次の期は、気配で2択まで分かる。</p>
    <p>生態のカードの特徴がレシピに合うと<b>学名</b>がつき、決戦で効く力を得る。</p>
-   <p>相手の生態は伏せられている。手がかりは<b>痕跡</b>（顎や爪など、目に見える武器が体に残す跡）と学名。毒や感覚のような見えない力は痕跡を残さない。</p>
-   <p><b>決戦${EVT_TURN}ターン目の異変</b>：大災害と、最後の期の季節が重なって戻ってくる。どちらかに強いカードが生態にないと −1。弱いカードの一部は得意な環境で<b>目覚めて</b>強くなる（光る印のカード）。予兆から読んで備えられる。</p>
+   <p>相手の生態は伏せられている。手がかりは学名と、決戦で出てきたカード。</p>
+   <p><b>決戦${EVT_TURN}ターン目の異変</b>：大災害と、最後の期の季節が重なって戻ってくる。どちらかに強いカードが生態にないと −1。弱いカードの一部は得意な環境で<b>目覚めて</b>強くなる（光る印のカード）。気配から読んで備えられる。</p>
    <p><b>決戦</b>：攻めと守りを1枚ずつ伏せて同時に出す。攻めと守りが<b>同じ色</b>なら破って −2、違えば防がれる。素早い方が先に当たる。最大${MAXTURN}ターン。</p>${MRULE()}
    <p>${ic('毒')}毒：2ターン、ターンの終わりに −1。${ic('すくみ')}すくみ：次のターン攻めを出せない。${ic('目くらみ')}目くらみ：次のターン、手を先に見せる。${ic('のぞき見')}のぞき見：相手の伏せカードを1枚見る。</p></div><div class="row"><button data-act="close">閉じる</button></div>`;
   return '';
