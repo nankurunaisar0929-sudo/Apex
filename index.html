@@ -201,7 +201,19 @@ body.hasart::before{display:none}
 .det .art{width:42%;max-width:170px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--paper)}
 .det .art img{width:100%;height:100%;object-fit:cover}
 .det dl{margin:0;display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0;flex:1}
-.det dt{font-size:11px;color:var(--muted)}.det dd{margin:0;line-height:1.45}
+.det dt{font-size:10.5px;color:var(--muted);letter-spacing:.08em;margin-top:4px}.det dd{margin:0;line-height:1.45}
+.det .dname b{font-size:19px;font-weight:900}
+.det .dtype{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0}
+.det .dtype b{color:var(--tc);font-size:15px;filter:brightness(1.5)}
+.det .dtype small{flex-basis:100%;font-size:11.5px;color:#b9ad93;line-height:1.5;margin-top:2px}
+.effbox{display:block;background:#f3ede0;color:#1c1813;border-radius:8px;padding:6px 9px;font-weight:700;font-size:13px;line-height:1.45}
+.none{color:var(--muted)}
+.dmute{color:#b9ad93;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #6b5e48;color:#e8dcc0;background:#2c251c;white-space:nowrap}
+.chip.env{border-color:var(--ec);color:var(--ec);background:color-mix(in srgb,var(--ec) 14%,transparent)}
+.chip .ic{width:1.15em;height:1.15em}
+.chips.sm{margin-top:4px;gap:4px}.chips.sm .chip{font-size:10px;padding:3px 7px}
 .kindtag{display:inline-block;font-size:11px;color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px}
 .kindtag.atk{background:var(--atk)}.kindtag.def{background:var(--def)}
 .res-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:10px;background:#0005}
@@ -1142,7 +1154,7 @@ function renderInfo(){
   const el=$('#info');if(!el)return;
   const f=U.focus;let h='';
   if(f&&f.card){const c=C[f.card];
-    h=`<div class="it"><span class="k ${c.kind}">${KIND(c)}</span>${tic(c.cat,'in')}<b>${esc(c.name)}</b>　${c.kind==='atk'?`「${BREAKS(c)}」守りを破る`:`「${CATN[c.cat]}」守り`}${c.eff?`。${esc(EFF[c.eff])}`:''}<br><small>特徴 ${esc(c.traits.join('・'))}／強い季節 ${c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join(' ')||'なし'}</small></div><button data-act="detail" data-id="${c.id}">くわしく</button>`}
+    h=`<div class="it"><span class="k ${c.kind}">${KIND(c)}</span>${tic(c.cat,'in')}<b>${esc(c.name)}</b>　${c.kind==='atk'?`「${BREAKS(c)}」守りを破る`:`「${CATN[c.cat]}」守り`}${c.eff?`。${esc(EFF[c.eff])}`:''}<div class="chips sm">${c.env.map(envChip).join('')}${c.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div><button data-act="detail" data-id="${c.id}">くわしく</button>`}
   else if(f&&f.trace){const ex=CARDS.filter(c=>c.kind==='atk'&&traceOf(c)===f.trace).map(c=>c.name+'（'+c.cat+'）');
     h=`<div class="it">${trHTML(f.trace,'sm')}<b>${TRACE_N[f.trace]}</b>　${OPP()}の生態に「${f.trace}」の攻めがある<br><small>候補：${esc(ex.join('・'))}</small></div>`}
   else h=`<div class="it">${esc(contextHelp())}</div>`;
@@ -1154,6 +1166,8 @@ function contextHelp(){
   return '季節に強いカードを生態に入れておくと生き延びる。特徴の組み合わせで学名がつく（手札の「学名」印が目印）。';
 }
 
+const ENVC={寒冷:'#9cc3e6',灼熱:'#ec9a5a',渇水:'#d4b27a',洪水:'#6fb0d4',暗闇:'#a7a2e0',獲物不足:'#b8ae94',穏やか:'#9fcc84',噴火:'#e8735a',隕石:'#e0806a',地震:'#c9a56e',酸欠:'#7fc0b0'};
+const envChip=e=>e==='ALL'?'<span class="chip env" style="--ec:#e8d9b5">すべての季節</span>':`<span class="chip env" style="--ec:${ENVC[e]||'#e8d9b5'}">${ic(e)}${e}</span>`;
 const MRULE=()=>`<div class="mrule">${['力','速','感'].map(a=>`<span>${tic(a,'in')}${CATN[a]} → ${tic(PAIR[a],'in')}${CATN[PAIR[a]]}</span>`).join('')}</div><p style="font-size:12px;color:var(--muted);margin:0">攻めは同じ色の守りを破る（枠が赤い札は攻め、青い札は守り）</p>`;
 /* ---------- モーダル ---------- */
 function openModal(m){U.mstack.push(m);renderModal()}
@@ -1165,12 +1179,12 @@ function renderModal(){
 }
 function modalBody(m){
   if(m.type==='card'){const c=C[m.id];const tr=traceOf(c);
-    return `<div class="det">${tcHTML(c,{size:'mini',w:150,act:'none'})}<dl><dd><span class="kindtag ${c.kind}">${KIND(c)}</span><b style="font-size:18px">${esc(c.name)}</b></dd>
-      <dt>型</dt><dd>${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><br><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
-      <dt>効果</dt><dd>${c.eff?esc(EFF[c.eff]):'なし'}</dd>
-      <dt>強い季節</dt><dd>${c.env.length?c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join('　'):'なし'}</dd>
-      <dt>特徴</dt><dd>${esc(c.traits.join('・'))}</dd>
-      ${c.kind==='atk'?`<dt>痕跡</dt><dd>${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd>${esc(c.model)}${c.rare?'　★珍しいカード':''}</dd></dl></div><div class="row"><button data-act="close">閉じる</button></div>`}
+    return `<div class="det">${tcHTML(c,{size:'mini',w:150,act:'none'})}<dl><dd class="dname"><span class="kindtag ${c.kind}">${KIND(c)}</span><b>${esc(c.name)}</b></dd>
+      <dt>型</dt><dd class="dtype ty-${TCOL[c.cat]}">${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
+      <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>
+      <dt>強い季節</dt><dd class="chips">${c.env.length?c.env.map(envChip).join(''):'<span class="none">なし</span>'}</dd>
+      <dt>特徴</dt><dd class="chips">${c.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</dd>
+      ${c.kind==='atk'?`<dt>痕跡</dt><dd class="dmute">${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd class="dmute">${esc(c.model)}${c.rare?'　<span class="gem">★</span>珍しいカード':''}</dd></dl></div><div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='offer'){
     return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id)})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
   if(m.type==='result'){const r=S.res;
