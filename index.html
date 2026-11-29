@@ -318,6 +318,37 @@ body.hasart::before{display:none}
 .title button{min-width:220px}
 #toast:empty{display:none}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:30;background:#000d;border:1px solid #ffffff33;border-radius:14px;padding:12px 16px;font-size:14px;max-width:86%;text-align:center;animation:rise .3s;pointer-events:none}
+
+/* 決戦：出すとこうなる */
+#opanel{position:absolute;left:8px;right:8px;z-index:30;box-sizing:border-box;overflow:auto;background:rgba(22,18,13,.97);border:1px solid #ffffff26;border-radius:14px;padding:12px 12px 8px;box-shadow:0 8px 30px #000c;animation:opin .18s ease-out;display:flex;flex-direction:column;gap:6px}
+@keyframes opin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#opanel .oh{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#opanel .oh b{font-size:18px;color:var(--paper)}
+#opanel .oh .tic{width:20px;height:20px}
+#opanel .osel{font-size:10.5px;background:var(--paper);color:var(--ink);border-radius:5px;padding:1px 6px;margin-left:4px;font-weight:700}
+#opanel .opop{margin-left:auto;font-size:11px;color:var(--muted)}
+#opanel .otx{font-size:13.5px;line-height:1.5;color:#e8dcc0}
+#opanel .otx em,.ot em{font-style:normal;font-weight:700;color:var(--paper)}
+#opanel .owhy{font-size:12px;color:#ff9a8a;font-weight:700}
+.ot{font-size:13px;font-weight:900;color:var(--paper);letter-spacing:.06em;margin-top:4px;border-top:1px solid #ffffff1c;padding-top:7px}
+.ot small{display:block;font-weight:400;letter-spacing:0;font-size:10.5px;color:var(--muted);margin-top:1px}
+.orows{display:flex;flex-direction:column;gap:5px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:#ffffff0d;border-left:3px solid #6b5e48}
+.orow.good{border-left-color:#8fc27a}.orow.bad{border-left-color:#e0604f}
+.orow .ol{font-size:12.5px;color:#e2d6bb;display:flex;align-items:center;gap:4px;min-width:0}
+.orow .ol .tic{width:16px;height:16px;flex-shrink:0}
+.orow .ovr{text-align:right;line-height:1.25}
+.orow .ovr b{font-size:15px;font-weight:900}
+.orow.good .ovr b{color:#a9dc92}.orow.bad .ovr b{color:#ff8a78}
+.orow .ovr small{display:block;font-size:11px;color:#d8cbb0}
+#opanel .ogk{font-size:11px;color:#d8cbb0;line-height:1.5;background:#ffffff0a;border-radius:8px;padding:5px 8px}#opanel .ogk small{color:var(--muted);font-size:10px}
+#opanel .ofoot{font-size:10.5px;color:var(--muted);text-align:center;margin-top:2px}
+#modal .ot{margin-top:10px}#modal .orows{margin-top:6px}
+/* 段階の案内 */
+.phs{display:flex;gap:3px;margin-bottom:4px;flex-wrap:nowrap}
+.phs i{font-style:normal;font-size:10px;padding:2px 6px;border-radius:999px;background:#0006;color:#8d8169;border:1px solid #ffffff14;white-space:nowrap}
+.phs i.done{color:#b9ad93;text-decoration:line-through;text-decoration-color:#b9ad9388}
+.phs i.cur{background:var(--paper);color:var(--ink);font-weight:700;border-color:var(--paper)}
 </style></head><body><div id="app"></div><div id="modal"></div><div id="fx"></div><div id="toast"></div>
 <script>
 /* ===== 頂点への進化 v2 エンジン(DOMなし) ===== */
@@ -1104,15 +1135,15 @@ function render(){
   if(!S||S.phase==='title'){app.innerHTML=titleHTML();return}
   if(S.phase==='lobby'){app.innerHTML=lobbyHTML();return}
   if(S.phase==='setup'){app.innerHTML=setupHTML();renderInfo();return}
-  app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field"><div class="fit">${inBattle()?arenaHTML():eventHTML()}</div></main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`;
+  app.innerHTML=stripHTML()+plHTML('cpu')+oppRow()+`<main class="field"><div class="fit">${inBattle()?arenaHTML():eventHTML()}</div></main>`+myRow()+plHTML('me')+`<div id="info"></div>`+handHTML()+`<footer class="bar">${barHTML()}</footer>`+opanelHTML();
   renderInfo();
-  fitField();
+  fitField();placePanel();
 }
 /* 中央の欄が入りきらないときは、まるごと縮めて収める */
 function fitField(){const f=document.querySelector('.field'),x=f&&f.querySelector('.fit');if(!x)return;
   x.style.transform='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   const need=x.scrollHeight;const s=need>avail&&need>0?Math.max(.55,avail/need):1;if(s<1)x.style.transform=`scale(${s.toFixed(3)})`}
-window.addEventListener('resize',()=>fitField());
+window.addEventListener('resize',()=>{fitField();placePanel()});
 /* 学名カード(箔の縁・絵・名前) */
 function gkHTML(g,w=150){return `<div class="gkc r-${g.rar}" style="--w:${w}px"><div class="gkc-in"><div class="gkc-art"><img src="${gimg(g.id)}" alt=""></div><div class="gkc-nm"><b>${esc(g.name)}</b><i>${esc(g.latin)}</i></div></div></div>`}
 function titleHTML(){return `<div class="title"><h1>トップ<br>プレデター</h1><p>試作 v2</p><button class="main" data-act="host">ともだちと対戦</button><button data-act="start">ひとりで遊ぶ（Claudeと）</button><button class="ghost" data-act="rules">遊び方</button></div>`}
@@ -1164,35 +1195,38 @@ function handHTML(){
   if(!me.hand.length)return `<div class="hand"><span class="empty">手札なし</span></div>`;
   return `<div class="hand">${me.hand.map((id,i)=>hcHTML(C[id],{act:'hand',sel:U.sel===id,rib:hintFor(me,id),r:(i-(me.hand.length-1)/2)*4})).join('')}</div>`;
 }
+const RS=()=>stepsHTML(['めくる','もらう','生態に入れる','終える'],roundStep());
+const BS=()=>stepsHTML(['攻め','守り','伏せる'],battleStep());
 function barHTML(){
   if(inBattle())return battleBar();
   if(S.phase!=='round')return '';
   if(U.busy)return `<span class="msg">…</span>`;
   const me=S.me;
   if(U.waitAck)return `<span class="msg">…</span>`;
-  if(me.done)return `<span class="msg">${OPP()}を待っている…<small>${OPP()}が期を終えると淘汰が起きる</small></span>`;
-  if(!me.drawn)return `<span class="msg">山から3枚めくって、1枚を手札にもらう</span><button class="main" data-act="draw">3枚めくる</button>`;
-  if(U.replace)return `<span class="msg">生態は5枚まで。外すカードを生態から選ぶ<small>外したカードは退化として相手にも見える</small></span><button data-act="cancel">やめる</button>`;
+  if(me.done)return `<span class="msg">${RS()}${OPP()}を待っている…<small>${OPP()}が期を終えると淘汰が起きる</small></span>`;
+  if(!me.drawn)return `<span class="msg">${RS()}山から3枚めくって、1枚を手札にもらう</span><button class="main" data-act="draw">3枚めくる</button>`;
+  if(U.replace)return `<span class="msg">${RS()}生態は5枚まで。外すカードを生態から選ぶ<small>外したカードは退化として相手にも見える</small></span><button data-act="cancel">やめる</button>`;
   if(U.sel){const over=me.hand.length>HAND;
-    return `<span class="msg">${esc(C[U.sel].name)}を…</span><button data-act="discard">捨てる</button>${me.adopted?'':`<button class="main" data-act="adopt">生態に入れる</button>`}`}
-  if(me.hand.length>HAND)return `<span class="msg">手札は${HAND}枚まで。1枚選んで捨てる</span>`;
-  return `<span class="msg">${me.adopted?'生態に入れた':'手札から1枚、生態に入れられる（入れなくてもいい）'}</span><button class="main" data-act="endround">期を終える</button>`;
+    return `<span class="msg">${RS()}${esc(C[U.sel].name)}を…</span><button data-act="discard">捨てる</button>${me.adopted?'':`<button class="main" data-act="adopt">生態に入れる</button>`}`}
+  if(me.hand.length>HAND)return `<span class="msg">${RS()}手札は${HAND}枚まで。1枚選んで捨てる</span>`;
+  return `<span class="msg">${RS()}${me.adopted?'生態に入れた':'手札から1枚、生態に入れられる（入れなくてもいい）'}</span><button class="main" data-act="endround">期を終える</button>`;
 }
 function battleBar(){
   const A=S.b.A,B=S.b.B,t=S.b.turn;
   if(U.anim){if(U.anim.stage!=='done')return `<span class="msg">…</span>`;
     return S.phase==='end'?`<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`:`<span class="msg">ターン${U.anim.e.t} 終了</span><button class="main" data-act="nextturn">次のターンへ</button>`}
   if(S.phase==='end')return `<span class="msg">決着</span><button class="main" data-act="showend">結果を見る</button>`;
-  if(S.b.pend.A||U.waitAck)return `<span class="msg">伏せた。${OPP()}を待っている…</span>`;
+  if(S.b.pend.A||U.waitAck)return `<span class="msg">${BS()}伏せた。${OPP()}を待っている…</span>`;
   if(mustWaitView())return `<span class="msg">${OPP()}は目くらみ。${OPP()}が先に出すのを待つ…</span>`;
   const ca=canAtk(A,t),cd=canDef(A,t);
   const need=[];if(ca.length&&!U.bA)need.push('攻め');if(cd.length&&!U.bD)need.push('守り');
-  let msg=need.length?`${need.join('と')}を1枚選ぶ`:'これで勝負';
+  let msg=need.length?`${need.join('と')}を1枚選ぶ`:'これで勝負。伏せて勝負を押す';
   if(!ca.length&&!cd.length)msg='出せるカードがない';
   const shown=oppShown();
   let sub=shown?`${OPP()}は目くらみ：${OPP()}の手が先に見えている`:A.dazzle?`目くらみ：${OPP()}はあなたの手を見てから選ぶ`:A.stunNow?'すくみ：このターンは攻めを出せない':'';
+  if(!sub&&need.length)sub='選ぶと、出したときの結果が台に出る';
   const peekBtn=has(A,'g17')&&!A.peekUsed?`<button data-act="peekbtn">のぞき見</button>`:'';
-  return `<span class="msg">${msg}${sub?`<small>${sub}</small>`:''}</span>${peekBtn}<button class="main" data-act="bgo" ${need.length?'disabled':''}>伏せて勝負</button>`;
+  return `<span class="msg">${BS()}${msg}${sub?`<small>${sub}</small>`:''}</span>${peekBtn}<button class="main" data-act="bgo" ${need.length?'disabled':''}>伏せて勝負</button>`;
 }
 const mustWaitView=()=>S.b.B.dazzle&&!S.b.A.dazzle&&!S.b.pend.B;
 function oppShown(){const p=S.b.pend.B;if(!p||!(S.b.B.dazzle&&!S.b.A.dazzle))return null;return{a:p.a?C[p.a]:null,d:p.d?C[p.d]:null}}
@@ -1226,6 +1260,95 @@ function arenaHTML(){
   return `<div class="arena">${L}${R}</div>${foot}`;
 }
 
+/* ---------- 決戦：出すとこうなる（表示だけ。進行には触らない） ---------- */
+const GENC=(cat,kind)=>({id:'_g'+cat,name:CATN[cat]+(kind==='atk'?'攻め':'守り'),kind,cat,eff:'',traits:[],env:[]});
+/* 複製した盤面で1回ぶつけてみる。atkBy='me'ならあなたの攻め→相手の守り */
+function simHit(atkBy,atk,def){
+  const X=JSON.parse(JSON.stringify(S));const me=X.b.A,op=X.b.B,t=X.b.turn;
+  for(const x of [me,op]){x._in=0;x._heal=0;x.taken=0;x.firstNow=false;x.cur=null;x.stun=false;x.dazzle=false}
+  const p0={me:me.poison,op:op.poison};
+  const [s,o]=atkBy==='me'?[me,op]:[op,me];
+  s.cur=atk;if(atkBy!=='me')me.cur=U.bA?C[U.bA]:null;
+  const r=vsDef(X,s,atk,o,def,t,[]);
+  const heal={me:me._heal,op:op._heal};
+  land(op,me,[]);land(me,op,[]);
+  const st=(x,k)=>[x.poison>p0[k]&&'毒',x.stun&&'すくみ',x.dazzle&&'目くらみ'].filter(Boolean);
+  return {pierced:r.pierced,me:me.taken,op:op.taken,heal,stMe:st(me,'me'),stOp:st(op,'op'),rend:!!(def&&o.cool[def.id]===t+2&&r.pierced&&atk.eff==='rend')};
+}
+/* 結果を短い言葉に。good=あなたに得 */
+function hitText(atkBy,x){
+  const mine=atkBy==='me';const parts=[];let v,good;
+  if(mine){v=x.pierced?'破る':'防がれる';good=x.pierced;
+    if(x.op)parts.push(x.pierced?`相手 −${x.op}`:`それでも相手 −${x.op}`);
+    if(x.me)parts.push(`反撃で自分 −${x.me}`);
+  }else{v=x.pierced?'破られる':'防ぐ';good=!x.pierced;
+    if(x.me)parts.push(x.pierced?`自分 −${x.me}`:`それでも自分 −${x.me}`);
+    if(x.op)parts.push(`反撃で相手 −${x.op}`);
+  }
+  if(x.heal.me)parts.push(`自分 +${x.heal.me}`);
+  x.stOp.forEach(s=>parts.push(`相手に${s}`));x.stMe.forEach(s=>parts.push(`自分に${s}`));
+  if(x.rend)parts.push('その守りは次のターン使えない');
+  return {v,good,d:parts.join('　')};
+}
+/* c に対する行。c があなたのカードなら相手の候補と、相手のカードならあなたの手札と当てる */
+function outcomeRows(c){
+  const A=S.b.A,B=S.b.B,t=S.b.turn;const mine=A.P.eco.includes(c.id);const rows=[];
+  const row=(lab,cat,res,gen)=>rows.push({lab,cats:cat?[cat]:[],...res,gen});
+  if(mine){
+    const sh=oppShown();
+    if(c.kind==='atk'){
+      if(sh){row(sh.d?`相手の「${esc(sh.d.name)}」`:'相手は守りなし',sh.d&&sh.d.cat,hitText('me',simHit('me',c,sh.d)));return rows}
+      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='def'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',c,C[x]))));
+      ['堅','逃','隠'].forEach(k=>row(`「${CATN[k]}」`,k,hitText('me',simHit('me',c,GENC(k,'def'))),'守り'));
+    }else{
+      if(sh){row(sh.a?`相手の「${esc(sh.a.name)}」`:'相手は攻めなし',sh.a&&sh.a.cat,sh.a?hitText('op',simHit('op',sh.a,c)):{v:'攻めは来ない',good:true,d:''});return rows}
+      if(B.stunNow){row('相手はすくみ',null,{v:'攻めは来ない',good:true,d:''});return rows}
+      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='atk'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',C[x],c))));
+      ['力','速','感'].forEach(k=>row(`「${CATN[k]}」`,k,hitText('op',simHit('op',GENC(k,'atk'),c)),'攻め'));
+    }
+  }else{
+    if(c.kind==='def')canAtk(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',C[x],c))));
+    else canDef(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',c,C[x]))));
+  }
+  /* 型ごとの行は、結果が同じものをまとめる */
+  const out=[];for(const r of rows){const m=r.gen&&out.find(o=>o.gen&&o.v===r.v&&o.d===r.d);if(m){m.cats.push(...r.cats);m.lab+=r.lab}else out.push({...r})}
+  out.forEach(r=>{if(r.gen)r.lab+=r.gen});
+  return out;
+}
+function rowsHTML(rows){return rows.map(r=>`<div class="orow ${r.good?'good':'bad'}"><span class="ol">${r.cats.map(k=>tic(k,'in')).join('')}${r.lab}</span><span class="ovr"><b>${r.v}</b>${r.d?`<small>${r.d}</small>`:''}</span></div>`).join('')}
+/* 決戦中、手札のカードを選ぶと台の上に大きく出す */
+function opanelHTML(){
+  const f=U.focus;if(!inBattle()||U.anim||S.phase!=='battle'||S.b.pend.A||!f||!f.card)return '';
+  const A=S.b.A,B=S.b.B,t=S.b.turn,c=C[f.card];if(!A.P.eco.includes(c.id))return '';
+  const why=!ready(A,c.id,t)?'このカードは次のターンまで使えない':(c.kind==='atk'&&A.stunNow)?'すくみ：このターンは攻めを出せない':'';
+  const sel=U.bA===c.id||U.bD===c.id;
+  const sh=oppShown();const anyKnown=B.P.eco.some(x=>A.known.includes(x));
+  const note=sh?`${OPP()}は目くらみ。${OPP()}の手はもう決まっている`:anyKnown?'見えている相手のカードと、型ごとの結果':'相手のカードはまだ見えていない。型ごとの結果';
+  return `<div id="opanel" data-act="unfocus"><div class="oh"><span class="kindtag ${c.kind}">${KIND(c)}</span>${tic(c.cat,'in')}<b>${esc(c.name)}</b>${sel?'<span class="osel">選んでいる</span>':''}<span class="opop">あなた ${A.pop}　${OPP()} ${B.pop}</span></div>
+  <div class="otx">${cardText(c)}</div>${why?`<div class="owhy">${why}</div>`:''}
+  <div class="ot">出すとこうなる<small>${note}</small></div>${rowsHTML(outcomeRows(c))}${gkNote()}
+  <div class="ofoot">タップで台にもどる</div></div>`;
+}
+function gkNote(){const A=S.b.A,B=S.b.B;const l=[];
+  if(A.gon&&A.gaku)l.push(`あなたの学名「${esc(A.gaku.name)}」：${esc(A.gaku.eff)}`);
+  if(B.gon&&B.gaku)l.push(`${OPP()}の学名「${esc(B.gaku.name)}」：${esc(B.gaku.eff)}`);
+  return l.length?`<div class="ogk">${l.join('<br>')}<br><small>結果はこれも計算に入れている</small></div>`:''}
+function placePanel(){const p=$('#opanel');if(!p)return;const app=$('#app').getBoundingClientRect();
+  const top=document.querySelector('.ecorow.opp')||document.querySelector('.field');const inf=$('#info');
+  const t=top.getBoundingClientRect().top-app.top,b=(inf?inf.getBoundingClientRect().bottom:app.bottom)-app.top;
+  p.style.bottom=(app.height-b)+'px';p.style.maxHeight=Math.max(160,b-t)+'px'}
+/* ---------- 段階の案内（表示だけ） ---------- */
+function stepsHTML(list,cur){return `<span class="phs">${list.map((s,i)=>`<i class="${i<cur?'done':i===cur?'cur':''}">${'①②③④⑤'[i]}${s}</i>`).join('')}</span>`}
+function roundStep(){const me=S.me;if(me.done)return 4;if(!me.drawn)return 0;if(me.offer)return 1;if(!me.adopted)return 2;return 3}
+function battleStep(){const A=S.b.A,t=S.b.turn;if(S.b.pend.A)return 3;const ca=canAtk(A,t).length,cd=canDef(A,t).length;if(ca&&!U.bA)return 0;if(cd&&!U.bD)return 1;return 2}
+/* 学名まであと1つの特徴 */
+function nearGaku(P){const have=new Set(gakuFormed(P).map(g=>g.id));const out=[];
+  for(const g of GAKU){if(have.has(g.id))continue;
+    for(const tr of [...new Set(g.conds)]){const tmp='_near';C[tmp]={traits:[tr]};const ok=traitMatch([...P.eco,tmp],g.conds);delete C[tmp];if(ok){out.push({tr,rar:g.rar});break}}}
+  const best={};for(const o of out)if(!best[o.tr]||RANK[o.rar]>RANK[best[o.tr]])best[o.tr]=o.rar;
+  return Object.entries(best).sort((a,b)=>RANK[b[1]]-RANK[a[1]]).map(([tr,rar])=>({tr,rar}));
+}
+
 /* ---------- 情報欄 ---------- */
 function renderInfo(){
   const el=$('#info');if(!el)return;
@@ -1240,6 +1363,7 @@ function renderInfo(){
 function contextHelp(){
   if(S.phase==='setup')return 'カードをタップで説明、長押しでくわしく。攻めは同じ色の守りを破る（力→耐える、速→逃げる、感→隠れる）。';
   if(inBattle())return '攻めと守りが同じ色なら破る（力→耐える、速→逃げる、感→隠れる）。素早い方が先に当たる。';
+  if(S.phase==='round'){const n=nearGaku(S.me).slice(0,3);if(n.length)return '学名まであと1つ　'+n.map(x=>`特徴「${x.tr}」で${x.rar}の学名`).join('／');}
   return '季節に強いカードを生態に入れておくと生き延びる。特徴の組み合わせで学名がつく（手札の「学名」印が目印）。';
 }
 
@@ -1252,9 +1376,14 @@ function closeModal(){U.mstack.pop();renderModal()}
 function renderModal(){
   const el=$('#modal');const m=U.mstack[U.mstack.length-1];
   if(!m){el.innerHTML='';return}
-  el.innerHTML=`<div class="ov" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
+  el.innerHTML=`<div class="ovr" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
 }
 function modalBody(m){
+  if(m.type==='card'&&inBattle()&&S.phase==='battle'){const c=C[m.id];const rows=outcomeRows(c);const mine=S.b.A.P.eco.includes(c.id);
+    return `<div class="det">${tcHTML(c,{size:'mini',w:120,act:'none'})}<dl><dd class="dname"><span class="kindtag ${c.kind}">${KIND(c)}</span><b>${esc(c.name)}</b></dd>
+      <dt>型</dt><dd class="dtype ty-${TCOL[c.cat]}">${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
+      <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd></dl></div>
+      ${rows.length?`<div class="ot">${mine?'出すとこうなる':'あなたの手札と当てると'}</div><div class="orows">${rowsHTML(rows)}</div>`:''}<div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='card'){const c=C[m.id];const tr=traceOf(c);
     return `<div class="det">${tcHTML(c,{size:'mini',w:150,act:'none'})}<dl><dd class="dname"><span class="kindtag ${c.kind}">${KIND(c)}</span><b>${esc(c.name)}</b></dd>
       <dt>型</dt><dd class="dtype ty-${TCOL[c.cat]}">${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
@@ -1416,7 +1545,7 @@ async function joinRoom(code){
 async function act(el){
   const a=el.dataset.act,id=el.dataset.id||el.dataset.card;
   if(!a||a==='none')return;
-  const free=['rules','close','bg','detail','focus','trace','loginfo','nextturn','resok','introgo','share','copy','crt','hand','bcard','offersel','cancel','home'];
+  const free=['rules','close','bg','detail','focus','trace','loginfo','nextturn','resok','introgo','share','copy','crt','hand','bcard','offersel','cancel','home','unfocus'];
   if((U.anim&&U.anim.stage!=='done'||U.waitAck)&&!free.includes(a))return;
   switch(a){
   case 'start':startSolo();return;
@@ -1439,8 +1568,8 @@ async function act(el){
   case 'offertake':if(!U.offerSel)return;U.focus={card:U.offerSel};send({type:'take',id:U.offerSel});return;
   case 'hand':U.sel=U.sel===id?null:id;U.focus={card:id};render();return;
   case 'adopt':{if(!U.sel||S.me.adopted)return;
-    if(S.me.eco.length<ECO){const x=U.sel;U.sel=null;send({type:'adopt',id:x})}else{U.replace=true;render()}return}
-  case 'replace':{const x=U.sel;U.sel=null;U.replace=false;send({type:'adopt',id:x,replace:id});return}
+    if(S.me.eco.length<ECO){const x=U.sel;U.sel=null;U.focus=null;send({type:'adopt',id:x})}else{U.replace=true;render()}return}
+  case 'replace':{const x=U.sel;U.sel=null;U.replace=false;U.focus=null;send({type:'adopt',id:x,replace:id});return}
   case 'cancel':U.replace=false;render();return;
   case 'discard':{if(!U.sel)return;const x=U.sel;U.sel=null;U.replace=false;send({type:'discard',id:x});return}
   case 'endround':{if(S.me.hand.length>HAND){toast(`手札は${HAND}枚まで。1枚捨てる`);return}send({type:'end'});return}
@@ -1455,6 +1584,7 @@ async function act(el){
     if(c.kind==='atk'){if(A.stunNow){toast('すくみ：このターンは攻めを出せない');render();return}U.bA=U.bA===id?null:id}
     else U.bD=U.bD===id?null:id;
     render();return}
+  case 'unfocus':U.focus=null;render();return;
   case 'peekbtn':send({type:'peek'});return;
   case 'bgo':send({type:'pair',a:U.bA,d:U.bD});return;
   case 'nextturn':nextTurn();return;
