@@ -128,7 +128,7 @@ body.hasart::before{display:none}
 @keyframes lungeDn{50%{transform:translateY(34px) scale(1.06)}}
 .banner{font-size:13px;font-weight:700;background:#000b;border:1px solid #ffffff33;border-radius:20px;padding:4px 14px;animation:rise .3s}
 .blog{font-size:11px;color:#cbbd9c;text-align:center;line-height:1.5;max-width:340px;min-height:16px}
-.tcount{font-size:11px;color:var(--muted)}
+.tcount{font-size:11px;color:var(--muted);white-space:nowrap}
 
 /* 手札 */
 .hand{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:12px 8px 2px;min-height:118px}
@@ -374,6 +374,79 @@ body.istitle{animation:kb 24s ease-in-out infinite alternate;background-size:aut
 .tsub{background:#120d0acc;color:var(--paper);border:1px solid #e9dcc055;border-radius:12px;padding:12px 20px;font-weight:700;backdrop-filter:blur(4px)}
 .tbtns .ghost{color:#d9c9a5;text-shadow:0 1px 4px #000}
 .tver{font-size:10px;color:#9a8e78;letter-spacing:.1em}
+/* 覚醒 */
+.tc.awk{animation:awkglow 1.8s ease-in-out infinite alternate}
+@keyframes awkglow{from{box-shadow:0 0 0 2px #ffe3a0,0 0 10px 2px #ffc85a88,0 0 22px 6px #ff8a3c33}to{box-shadow:0 0 0 2px #fff2c8,0 0 18px 5px #ffd36acc,0 0 36px 12px #ff8a3c66}}
+.tc.awk.sel{animation:none;box-shadow:0 0 0 3px #fff,0 0 20px 6px #ffd36a}
+.awks{position:absolute;top:-7px;right:-7px;width:20px;height:20px;color:#ffe29a;filter:drop-shadow(0 0 4px #ffb84a) drop-shadow(0 0 2px #000);z-index:5;animation:awkspin 3s linear infinite}
+.awks svg{width:100%;height:100%;display:block}
+.tc.awkh .awks{width:15px;height:15px;top:-5px;right:-5px;opacity:.85;animation:awkblink 2.2s ease-in-out infinite}
+@keyframes awkspin{to{transform:rotate(360deg)}}
+@keyframes awkblink{50%{opacity:.35}}
+.pill.awkp{background:#3a2a0c;color:#ffe29a;border:1px solid #ffcf6a88}
+.effbox.awkeff{background:#3a2a0ccc;color:#ffe29a;border:1px solid #ffcf6a88}
+.awkdd small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+#opanel .oawk{font-size:12.5px;font-weight:700;color:#ffe29a}
+.strip .tcount em{font-style:normal;margin-left:6px;font-size:10.5px;padding:1px 6px;border-radius:5px}
+.strip .evsoon{background:#0006;color:#e9cf9a;border:1px solid #e9cf9a55}
+.strip .evtag{background:#5a2a10;color:#ffe29a;border:1px solid #ffb84a88;font-weight:700}
+body.evon::before{animation:evpulse 3.5s ease-in-out infinite alternate}
+@keyframes evpulse{from{box-shadow:inset 0 0 70px 8px rgba(255,120,40,.18)}to{box-shadow:inset 0 0 110px 20px rgba(255,90,30,.36)}}
+/* 異変の演出 */
+.evfx{background:#000}
+.evfx .evbg{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;z-index:0}
+.evfx .evbg.a{animation:evbgA 2.2s ease-out forwards}
+.evfx .evbg.b{animation:evbgB 1.6s 1.1s ease-out forwards}
+.evfx .evbg.on{opacity:1;animation:evzoom 20s linear forwards}
+@keyframes evbgA{0%{opacity:0;transform:scale(1.15)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes evbgB{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@keyframes evrise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes evzoom{to{transform:scale(1.08)}}
+.evfx .evshade{position:absolute;inset:0;z-index:1;background:radial-gradient(90% 60% at 50% 45%,rgba(0,0,0,.15),rgba(0,0,0,.75)),linear-gradient(transparent 60%,rgba(0,0,0,.6))}
+.evfx .evshade.dark{background:radial-gradient(80% 55% at 50% 42%,rgba(0,0,0,.35),rgba(0,0,0,.88))}
+.evfx .evk{position:relative;z-index:3;font-size:13px;letter-spacing:.5em;padding-left:.5em;color:#ffcf8a;text-shadow:0 1px 8px #000;margin-bottom:10px;animation:fade .8s both}
+.evfx .evt{position:relative;z-index:3;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:min(17vw,76px);line-height:1.05;color:#fff4dc;text-shadow:0 0 30px #ff8a3c,0 4px 0 #3a1408,0 8px 30px #000;white-space:nowrap}
+.evfx .evt span{display:inline-block;opacity:0;animation:evch .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes evch{from{opacity:0;transform:translateY(-40px) scale(1.6);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.evfx .evs{position:relative;z-index:3;margin-top:16px;text-align:center;font-size:15px;font-weight:700;color:#f3e6c6;text-shadow:0 1px 8px #000;animation:evrise .6s 1.9s both;line-height:1.7;max-width:88%}
+.evfx .evs small{font-weight:400;font-size:12px;color:#d9c9a5}
+.evfx .evs .ic{width:18px;height:18px;vertical-align:-3px;margin-right:3px}
+.evfx .evhit{position:relative;z-index:3;text-align:center;font-size:20px;font-weight:900;color:#fff;margin:6px 0;animation:slam .5s cubic-bezier(.2,1.5,.4,1) both}
+.evfx .evhit b{color:#ff7a62;font-size:34px;margin-left:6px}
+.evfx .evhit small{display:block;font-size:12px;font-weight:400;color:#d9c9a5}
+.evfx .aura.awk{background:repeating-conic-gradient(from 0deg,rgba(255,200,90,.30) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 40%);mask:radial-gradient(circle,#000 0,transparent 40%);animation:auraIn 1s .1s forwards,spin 20s linear infinite}
+.evfx .awcard{position:relative;z-index:3;animation:slam .6s .15s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 0 22px #ffb84a)}
+.evfx .awtx{position:relative;z-index:3;margin-top:16px;text-align:center;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:6px;animation:evrise .6s .7s both}
+.evfx .awtx b{font-size:19px;color:#fff4dc}
+.evfx .awtx .awkeff{font-size:16px;font-weight:700;padding:6px 12px}
+.evfx .awtx small{font-size:11.5px;color:#d9c9a5}
+.evfx .awtx i{font-style:normal;font-family:"Shippori Mincho B1",serif;font-size:13px;color:#e9dcc0}
+.evfx .opbacks{position:relative;z-index:3;display:flex;gap:10px;min-height:20px;margin:6px 0}
+.evfx .obk{animation:obk 1.4s ease-in-out infinite alternate both}
+@keyframes obk{from{filter:drop-shadow(0 0 4px #ffb84a88);transform:translateY(0)}to{filter:drop-shadow(0 0 18px #ffcf6a);transform:translateY(-6px)}}
+.evintro{margin-top:12px;border:1px solid #ffb84a55;background:linear-gradient(#3a1c0a99,#1a0f0899);border-radius:12px;padding:10px 12px}
+.evintro .k{font-size:11px;letter-spacing:.3em;color:#ffcf8a}
+.evintro .t{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:24px;color:#fff1d6;margin:2px 0}
+.evintro .d{font-size:12px;color:#e2d3b2}
+.evintro .d .ic{width:15px;height:15px;vertical-align:-2px}
+.evintro p{font-size:12.5px;margin:6px 0 0}
+/* 学名が働いた */
+#gkp{position:fixed;left:0;right:0;top:34%;z-index:45;pointer-events:none;display:flex}
+#gkp:empty{display:none}
+.gkp{display:flex;align-items:center;gap:10px;max-width:88%;padding:8px 14px 8px 8px;border-radius:14px;background:linear-gradient(90deg,rgba(20,14,10,.96),rgba(40,26,14,.94));border:1px solid #ffffff2a;box-shadow:0 10px 40px #000c,0 0 24px var(--gkc,#e6edf266);animation:gkin .45s cubic-bezier(.2,1.4,.4,1) both}
+.gkp.me{margin-right:auto;margin-left:10px}
+.gkp.op{margin-left:auto;margin-right:10px;flex-direction:row-reverse;text-align:right;animation-name:gkinR}
+.gkp.r-金{--gkc:#ffd36a99}.gkp.r-虹{--gkc:#d6a6ffaa}.gkp.r-銀{--gkc:#e6edf266}
+.gkp.out{animation:gkout .28s forwards}
+.gkpi{flex-shrink:0;animation:gkslam .5s .05s cubic-bezier(.2,1.6,.4,1) both}
+.gkpt{display:flex;flex-direction:column;gap:2px}
+.gkpt small{font-size:10.5px;color:#cdb98f;letter-spacing:.1em}
+.gkpt b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;color:#fff3da;text-shadow:0 0 12px var(--gkc)}
+.gkpt span{font-size:12.5px;color:#e8dcc0;line-height:1.45}
+@keyframes gkin{from{opacity:0;transform:translateX(-60px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes gkinR{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes gkout{to{opacity:0;transform:translateY(-14px)}}
+@keyframes gkslam{from{transform:scale(1.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 </style></head><body><div id="app"></div><div id="modal"></div><div id="fx"></div><div id="toast"></div>
 <script>
 /* ===== 頂点への進化 v2 エンジン(DOMなし) ===== */
@@ -455,7 +528,28 @@ const EFF={
  heal:'破ったら自分+1',wave:'守りの効果を消し、防がれても1通る',learn:'相手が前のターンに出した守りの型も破る',
  poisonP:'破ったら相手は毒',stunP:'破ったら相手はすくむ',peekP:'破ったら、のぞき見',peekB:'防がれても、のぞき見',
  ctrAlways:'防いでも破られても反撃1',cap1:'破られても受けるのは1まで',ctr1:'防いだら反撃1',ctr2:'防いだら反撃2',
- healB:'防いだら自分+1',poisonB:'防いだら相手は毒',dazzleB:'防いだら相手は目くらみ',crypto:'必ず破られるが、受けるのは1まで',hop:'防いだら反撃1。破られても受けるのは1まで'
+ healB:'防いだら自分+1',poisonB:'防いだら相手は毒',dazzleB:'防いだら相手は目くらみ',crypto:'必ず破られるが、受けるのは1まで',hop:'防いだら反撃1。破られても受けるのは1まで',pierceEsc:'「逃げる」守りも破る'
+};
+/* 覚醒: 決戦4ターン目の異変が、そのカードの得意な環境なら目覚める。why は習性 */
+const AWAKEN={
+ lure:{eff:'pierceEsc',why:'闇では光に、獲物が自分から寄ってくる'},
+ heat:{eff:'p3',why:'闇の中でも、体温がくっきり浮かぶ'},
+ smell:{eff:'peekP',why:'雪の下の獲物まで嗅ぎ当てる'},
+ echo:{eff:'peekP',why:'闇の中ほど、音がよく返ってくる'},
+ dive:{eff:'p3',why:'荒れた地上で、逃げ場のない獲物を狙う'},
+ scatter:{eff:'stunP',why:'寒さで固まった群れを、散り散りにする'},
+ bomb:{eff:'ctr2',why:'熱で、噴射がさらに激しくなる'},
+ quill:{eff:'ctrAlways',why:'食いついた相手にも、棘が刺さる'},
+ stolen:{eff:'poisonB',why:'水辺の毒ガエルを食べて、毒が濃くなる'},
+ autotomy:{eff:'cap1',why:'尾を囮にして、逃げ切る'},
+ sprint:{eff:'hop',why:'飢えた捕食者を、持久力で振り切る'},
+ fly:{eff:'ctr1',why:'地面が荒れても、空は安全'},
+ glowslime:{eff:'ctr1',why:'息苦しい水の中で、粘液が厚くなる'},
+ dark:{eff:'dazzleB',why:'闇と、見分けがつかなくなる'},
+ counter:{eff:'ctr1',why:'闇の中では、光の消し方が完璧になる'},
+ glass:{eff:'cap1',why:'濁った水で、急所を捉えさせない'},
+ leaf:{eff:'healB',why:'飢えた捕食者の目も、あざむき続ける'},
+ burrow:{eff:'cap1',why:'地中の息苦しさに、慣れている'},
 };
 /* 体に出る特徴 → 痕跡 */
 const TRACE={顎:'噛',牙:'牙',鉤爪:'爪',大きな体:'足',鎌:'鎌',締めつけ:'這',飛翔:'羽',群れ:'群',打撃:'砕'};
@@ -575,6 +669,7 @@ function beginRound(S){
   if(S.round===DISASTER_ROUND){S.event={type:'disaster',tag:S.disaster}}
   else{S.env=S.nextEnv;S.event={type:'env',tag:S.env};
     if(S.round<ROUNDS){S.nextEnv=pickEnv(S.env);S.envOmen=shuffle([S.nextEnv,pickEnv(S.nextEnv)])}}
+  (S.hist=S.hist||[]).push(S.event.tag);
   S.adopted=false;
 }
 function nextOmen(S){const nr=S.round+1;if(nr>ROUNDS)return null;return nr===DISASTER_ROUND?{type:'disaster',tags:S.disasterOmen}:{type:'env',tags:S.envOmen}}
@@ -598,6 +693,7 @@ function cardScore(S,P,c,envNow,envNext){
   const atk=P.eco.filter(id=>C[id].kind==='atk').length,def=P.eco.length-atk;
   if(c.kind==='atk')s+=atk<3?1.4:.5;else s+=def<2?1.4:.5;
   s+=.4+(c.eff?.4:0)+(c.rare?.8:0);
+  if(AWAKEN[c.base]&&S.round>=DISASTER_ROUND){const ss=S.round===ROUNDS?[S.event.tag]:S.round===ROUNDS-1?(S.envOmen||[]):[];if(c.env.some(v=>v===S.disaster||ss.includes(v)))s+=1.4}
   for(const g of GAKU){const need=g.conds;if(!need.some(t=>c.traits.includes(t)))continue;
     const T=[...P.eco,c.id];if(traitMatch(T,need)&&!traitMatch(P.eco,need))s+=1.2*RANK[g.rar];
     else{const miss=need.filter(t=>!P.eco.some(id=>C[id].traits.includes(t)));if(miss.length<=2&&miss.some(t=>c.traits.includes(t)))s+=.3*RANK[g.rar]}}
@@ -634,44 +730,76 @@ const ready=(s,id,t)=>(s.cool[id]||0)<=t;
 function canAtk(s,t){if(s.stunNow)return[];return s.P.eco.filter(id=>C[id].kind==='atk'&&ready(s,id,t))}
 function canDef(s,t){return s.P.eco.filter(id=>C[id].kind==='def'&&ready(s,id,t))}
 const hasFast=s=>s.P.eco.some(id=>C[id].traits.includes('素早い'));
+/* 効果の判定。覚醒したカードは eff(覚醒の効果) と eff2(もとの効果) の両方を持つ */
+const E=(c,tok)=>!!c&&(c.eff===tok||c.eff2===tok);
+/* 学名が実際に働いた瞬間を記録する(演出用)。resolveTurn の中だけで記録 */
+let GKT=null;
+function fire(s,id){if(GKT&&has(s,id)&&!GKT.some(x=>x.who===s.k&&x.id===id))GKT.push({who:s.k,id});return has(s,id)}
+/* 覚醒を反映したカード */
+function effc(s,c){if(!c||!s.awk||!s.awk.includes(c.id))return c;const w=AWAKEN[c.base];return{...c,eff:w.eff,eff2:c.eff,awk:true}}
 function prio(s,p,o,po){
-  if(po&&po.a&&po.a.eff==='antiFast')return 0;
+  if(po&&po.a&&E(po.a,'antiFast'))return 0;
   let v=hasFast(s)?1:0;
-  if(p.a&&(p.a.eff==='fast'||has(s,'g14')))v++;
+  if(p.a&&(E(p.a,'fast')||has(s,'g14')))v++;
   return v;
 }
 function startBattle(S){
-  const a=side(S.me),b=side(S.cpu);
-  const L=[];
-  if(has(a,'g35')&&b.gaku){b.gon=false;L.push(`顎門の海竜:${b.P.name}の学名を呑み込んだ`)}
-  if(has(b,'g35')&&a.gaku){a.gon=false;L.push(`顎門の海竜:${a.P.name}の学名を呑み込んだ`)}
-  S.b={A:a,B:b,turn:1,log:[]};
+  const a=side(S.me),b=side(S.cpu);a.k='A';b.k='B';
+  const L=[];GKT=[];
+  if(has(a,'g35')&&b.gaku){fire(a,'g35');b.gon=false;L.push(`顎門の海竜:${b.P.name}の学名を呑み込んだ`)}
+  if(has(b,'g35')&&a.gaku){fire(b,'g35');a.gon=false;L.push(`顎門の海竜:${a.P.name}の学名を呑み込んだ`)}
+  S.b={A:a,B:b,turn:1,log:[],plan:evPlan(S)};
   for(const [x,y] of [[a,b],[b,a]]){
-    if(has(x,'g9')||has(x,'g27'))peek(S,x,y,L);
-    if(has(x,'g36')){peek(S,x,y,L);peek(S,x,y,L)}
-    if(has(x,'g23'))setDazzle(y,L);
+    if(has(x,'g9')||has(x,'g27')){fire(x,has(x,'g9')?'g9':'g27');peek(S,x,y,L)}
+    if(has(x,'g36')){fire(x,'g36');peek(S,x,y,L);peek(S,x,y,L)}
+    if(has(x,'g23')){fire(x,'g23');setDazzle(y,L)}
   }
-  S.b.startLines=L;
+  S.b.startLines=L;S.b.gkStart=GKT;GKT=null;
   S.phase='battle';
 }
+/* ===== 決戦4ターン目の異変 =====
+ 大災害と、最後の期の季節が重なって戻ってくる。ラウンドの流れから読める */
+const EVT_TURN=4;
+const SEASON_N={寒冷:'冬',灼熱:'灼夏',渇水:'渇き',洪水:'大水',暗闇:'闇夜',獲物不足:'飢え'};
+function evPlan(S){
+  const h=S.hist||[];const seas=h.filter((x,i)=>i!==DISASTER_ROUND-1&&SEASON_N[x]);
+  const season=seas.length?seas[seas.length-1]:'寒冷';const dis=S.disaster;
+  return{season,dis,envs:[dis,season],title:`${dis}の${SEASON_N[season]}`};
+}
+const awakeIn=(c,envs)=>!!AWAKEN[c.base]&&c.env.some(v=>envs.includes(v));
+const readyFor=(P,envs)=>P.eco.some(id=>envs.some(t=>strongIn(C[id],t)));
+function applyEvent(S){
+  const b=S.b,pl=b.plan;const ev={title:pl.title,envs:pl.envs,season:pl.season,dis:pl.dis,awk:{},hit:{}};
+  for(const [k,x] of [['A',b.A],['B',b.B]]){
+    x.awk=x.P.eco.filter(id=>awakeIn(C[id],pl.envs));ev.awk[k]=[...x.awk];
+    const ok=readyFor(x.P,pl.envs);ev.hit[k]=ok?0:1;if(!ok)x.pop=Math.max(0,x.pop-1);
+  }
+  b.ev=ev;
+}
 function peek(S,x,y,L){
-  if(has(y,'g29')){L&&L.push(`${y.P.name}は雪の幽霊の力でのぞかれない`);return null}
+  if(has(y,'g29')){fire(y,'g29');L&&L.push(`${y.P.name}は雪の幽霊の力でのぞかれない`);return null}
   const hidden=y.P.eco.filter(id=>!x.known.includes(id));if(!hidden.length)return null;
   const id=pick(hidden);x.known.push(id);L&&L.push(`${x.P.name}は相手の伏せカードを1枚のぞいた`);return id;
 }
-function setPoison(s,n,L){if(has(s,'g16')||has(s,'g40'))return;s.poison=Math.max(s.poison,n);L.push(`${s.P.name}は毒を受けた`)}
-function setStun(s,L){if(has(s,'g40'))return;s.stun=true;L.push(`${s.P.name}はすくんだ(次は攻めを出せない)`)}
-function setDazzle(s,L){if(has(s,'g29'))return;s.dazzle=true;L.push(`${s.P.name}は目がくらんだ(次は先に手を見せる)`)}
-function atkBonus(s,o){let b=0;if(has(s,'g34')||has(s,'g40'))b++;if(has(s,'g28')&&o.P.eco.some(id=>C[id].traits.includes('大きな体')))b++;if(s.firstNow&&has(s,'g1'))b++;return b}
+function setPoison(s,n,L){if(has(s,'g16')||has(s,'g40')){fire(s,has(s,'g16')?'g16':'g40');return}s.poison=Math.max(s.poison,n);L.push(`${s.P.name}は毒を受けた`)}
+function setStun(s,L){if(has(s,'g40')){fire(s,'g40');return}s.stun=true;L.push(`${s.P.name}はすくんだ(次は攻めを出せない)`)}
+function setDazzle(s,L){if(has(s,'g29')){fire(s,'g29');return}s.dazzle=true;L.push(`${s.P.name}は目がくらんだ(次は先に手を見せる)`)}
+function atkBonus(s,o){let b=0;
+  if(has(s,'g34')){fire(s,'g34');b++}else if(has(s,'g40')){fire(s,'g40');b++}
+  if(has(s,'g28')&&o.P.eco.some(id=>C[id].traits.includes('大きな体'))){fire(s,'g28');b++}
+  if(s.firstNow&&has(s,'g1')){fire(s,'g1');b++}
+  return b}
 function pierces(s,atk,o,def,t){
-  if(def.eff==='crypto')return true;
-  if(t===1&&has(s,'g8'))return true;
-  if(has(s,'g19')&&o.poison>0)return true;
+  if(E(def,'crypto'))return true;
   const cats=[PAIR[atk.cat]];
-  if(atk.eff==='learn'&&s.prevDef)cats.push(s.prevDef.cat);
-  if(has(s,'g12'))cats.push('隠');
-  if(has(s,'g20'))cats.push('逃');
-  return cats.includes(def.cat);
+  if(E(atk,'learn')&&s.prevDef)cats.push(s.prevDef.cat);
+  if(E(atk,'pierceEsc'))cats.push('逃');
+  if(cats.includes(def.cat))return true;
+  if(t===1&&has(s,'g8')){fire(s,'g8');return true}
+  if(has(s,'g19')&&o.poison>0){fire(s,'g19');return true}
+  if(has(s,'g12')&&def.cat==='隠'){fire(s,'g12');return true}
+  if(has(s,'g20')&&def.cat==='逃'){fire(s,'g20');return true}
+  return false;
 }
 /* s の攻め atk が o の守り def に当たる。結果を返す */
 function vsDef(S,s,atk,o,def,t,L){
@@ -679,63 +807,70 @@ function vsDef(S,s,atk,o,def,t,L){
   const before=o._in,beforeS=s._in;
   if(!def){const d=2+atkBonus(s,o);o._in+=d;r.pierced=true;L.push(`${s.P.name}の「${atk.name}」が守りのない相手に ${d}`);afterPierce(S,s,atk,o,null,L,t)}
   else{
-  const ignore=atk.eff==='wave'||(has(s,'g15')&&def.cat==='堅');
+  const g15=has(s,'g15')&&def.cat==='堅';
+  const ignore=E(atk,'wave')||g15;
+  if(g15&&(def.eff||def.eff2))fire(s,'g15');
   if(pierces(s,atk,o,def,t)){
     r.pierced=true;
-    let d=(atk.eff==='p3'?3:2)+atkBonus(s,o)+(has(s,'g11')?1:0);
-    if(!ignore&&(['cap1','crypto','hop'].includes(def.eff)||has(o,'g24')))d=Math.min(d,1);
+    let d=(E(atk,'p3')?3:2)+atkBonus(s,o);
+    if(has(s,'g11')){fire(s,'g11');d++}
+    if(!ignore){const cap=['cap1','crypto','hop'].some(k=>E(def,k));
+      if(!cap&&has(o,'g24')&&d>1)fire(o,'g24');
+      if(cap||has(o,'g24'))d=Math.min(d,1)}
     o._in+=d;L.push(`${s.P.name}の「${atk.name}」が「${def.name}」を破った ${d}`);
-    if(!ignore&&def.eff==='ctrAlways'&&!has(s,'g18')){s._in+=1;L.push(`「${def.name}」の反撃 1`)}
-    if(has(o,'g31')&&hasAny(atk.traits,['顎','丸呑み']))setPoison(s,2,L);
-    if(has(o,'g5'))setPoison(s,2,L);
+    if(!ignore&&E(def,'ctrAlways')){if(has(s,'g18'))fire(s,'g18');else{s._in+=1;L.push(`「${def.name}」の反撃 1`)}}
+    if(has(o,'g31')&&hasAny(atk.traits,['顎','丸呑み'])){fire(o,'g31');setPoison(s,2,L)}
+    if(has(o,'g5')){fire(o,'g5');setPoison(s,2,L)}
     afterPierce(S,s,atk,o,def,L,t);
   }else{
     let chip=0;
-    if(atk.eff==='chip'||atk.eff==='wave')chip=1;
-    if(has(s,'g16')&&atk.traits.includes('毒'))chip=1;
-    if(has(s,'g38')&&def.cat==='隠')chip=1;
-    if(has(s,'g39')&&def.cat!=='逃')chip=1;
+    if(E(atk,'chip')||E(atk,'wave'))chip=1;
+    if(!chip&&has(s,'g16')&&atk.traits.includes('毒')){fire(s,'g16');chip=1}
+    if(!chip&&has(s,'g38')&&def.cat==='隠'){fire(s,'g38');chip=1}
+    if(!chip&&has(s,'g39')&&def.cat!=='逃'){fire(s,'g39');chip=1}
     o._in+=chip;L.push(`${o.P.name}の「${def.name}」が「${atk.name}」を防いだ`+(chip?'。それでも1通った':''));
-    if(atk.eff==='peekB')peek(S,s,o,L);
-    if(has(s,'g7'))setDazzle(o,L);
-    if(has(s,'g26'))setStun(o,L);
+    if(E(atk,'peekB'))peek(S,s,o,L);
+    if(has(s,'g7')){fire(s,'g7');setDazzle(o,L)}
+    if(has(s,'g26')){fire(s,'g26');setStun(o,L)}
     if(!ignore){
-      let ctr={ctr1:1,ctr2:2,ctrAlways:1,hop:1}[def.eff]||0;
-      if(has(o,'g2'))ctr=Math.max(ctr,2);if(has(o,'g30'))ctr=Math.max(ctr,2);if(has(o,'g21'))ctr=Math.max(ctr,1);
-      if(ctr&&has(s,'g18')){ctr=0;L.push('静寂の翼:反撃を受けない')}
+      const own=['ctr1','ctr2','ctrAlways','hop'].reduce((m,k)=>E(def,k)?Math.max(m,{ctr1:1,ctr2:2,ctrAlways:1,hop:1}[k]):m,0);
+      let ctr=own;
+      for(const [g,n] of [['g2',2],['g30',2],['g21',1]])if(has(o,g)&&n>ctr){fire(o,g);ctr=n}
+      if(ctr&&has(s,'g18')){fire(s,'g18');ctr=0;L.push('静寂の翼:反撃を受けない')}
       if(ctr){s._in+=ctr;L.push(`反撃 ${s.P.name}に${ctr}`)}
-      if(def.eff==='healB'){o._heal+=1}
-      if(def.eff==='poisonB')setPoison(s,2,L);
-      if(def.eff==='dazzleB'||has(o,'g32'))setDazzle(s,L);
+      if(E(def,'healB')){o._heal+=1}
+      if(E(def,'poisonB'))setPoison(s,2,L);
+      if(E(def,'dazzleB'))setDazzle(s,L);else if(has(o,'g32')){fire(o,'g32');setDazzle(s,L)}
     }else L.push('守りの効果は消された');
   }}
   r.dmg=o._in-before;r.ctr=s._in-beforeS;return r;
 }
 function afterPierce(S,s,atk,o,def,L,t){
-  if(atk.eff==='poisonP')setPoison(o,2,L);
-  if(atk.eff==='stunP')setStun(o,L);
-  if(atk.eff==='heal')s._heal+=1;
-  if(atk.eff==='peekP')peek(S,s,o,L);
-  if(atk.eff==='rend'&&def){o.cool[def.id]=t+2;L.push(`「${def.name}」は次のターン使えない`)}
-  if(has(s,'g3')||has(s,'g22'))setStun(o,L);
-  if(has(s,'g25')){setPoison(o,2,L);setStun(o,L)}
-  if(has(s,'g37'))setPoison(o,3,L);
-  if(has(s,'g10'))s._heal+=1;
+  if(E(atk,'poisonP'))setPoison(o,2,L);
+  if(E(atk,'stunP'))setStun(o,L);
+  if(E(atk,'heal'))s._heal+=1;
+  if(E(atk,'peekP'))peek(S,s,o,L);
+  if(E(atk,'rend')&&def){o.cool[def.id]=t+2;L.push(`「${def.name}」は次のターン使えない`)}
+  if(has(s,'g3')||has(s,'g22')){fire(s,has(s,'g3')?'g3':'g22');setStun(o,L)}
+  if(has(s,'g25')){fire(s,'g25');setPoison(o,2,L);setStun(o,L)}
+  if(has(s,'g37')){fire(s,'g37');setPoison(o,3,L)}
+  if(has(s,'g10')){fire(s,'g10');s._heal+=1}
 }
 /* 受けたダメージを個体数に反映 */
 function land(x,y,L){
   let n=x._in;
-  if(n>0&&x.cur&&x.cur.eff==='guard1'){n--;L.push('甲冑の顎:受けるのを1減らした')}
-  if(has(x,'g4')&&n>2){n=2;L.push('生きた要塞:受けるのは2まで')}
-  if(has(x,'g13')&&x.pop<y.pop&&n>0){n--;L.push('地底の女王:1減らした')}
-  if(x.pop-n<=0&&n>0&&has(x,'g33')&&!x.immortal){x.immortal=true;n=0;L.push('不滅の小獣:致命の一撃を耐えた')}
+  if(n>0&&x.cur&&E(x.cur,'guard1')){n--;L.push('甲冑の顎:受けるのを1減らした')}
+  if(has(x,'g4')&&n>2){fire(x,'g4');n=2;L.push('生きた要塞:受けるのは2まで')}
+  if(has(x,'g13')&&x.pop<y.pop&&n>0){fire(x,'g13');n--;L.push('地底の女王:1減らした')}
+  if(x.pop-n<=0&&n>0&&has(x,'g33')&&!x.immortal){fire(x,'g33');x.immortal=true;n=0;L.push('不滅の小獣:致命の一撃を耐えた')}
   x.pop-=n;x.taken+=n;x._in=0;
   if(x._heal&&x.pop>0){x.pop+=x._heal;L.push(`${x.P.name} +${x._heal}`)}
   x._heal=0;
 }
 /* 1ターン解決。pa/pb = {a:攻めカード|null, d:守りカード|null} */
 function resolveTurn(S,pa,pb){
-  const b=S.b,A=b.A,B=b.B,t=b.turn;const L=[],steps=[];
+  const b=S.b,A=b.A,B=b.B,t=b.turn;const L=[],steps=[];GKT=[];
+  pa={a:effc(A,pa.a),d:effc(A,pa.d)};pb={a:effc(B,pb.a),d:effc(B,pb.d)};
   for(const x of [A,B]){x._in=0;x._heal=0;x.taken=0;x.firstNow=false}
   A.cur=pa.a;B.cur=pb.a;
   for(const [x,y,p] of [[A,B,pa],[B,A,pb]]){
@@ -748,6 +883,7 @@ function resolveTurn(S,pa,pb){
     first=ra>rb?'A':'B';
     const [f,pf,g,pg]=first==='A'?[A,pa,B,pb]:[B,pb,A,pa];
     f.firstNow=true;
+    if(has(f,'g14')&&!(pf.a&&E(pf.a,'fast'))&&prio({...f,gon:false},pf,g,pg)<=prio(g,pg,f,pf))fire(f,'g14');
     L.push(`${f.P.name}が先手(素早さ)`);
     if(pf.a){steps.push(vsDef(S,f,pf.a,g,pg.d,t,L));land(g,f,L);land(f,g,L)}
     if(g.pop>0&&pg.a&&f.pop>0){steps.push(vsDef(S,g,pg.a,f,pf.d,t,L));land(f,g,L);land(g,f,L)}
@@ -762,15 +898,18 @@ function resolveTurn(S,pa,pb){
   const pois={A:0,B:0};
   for(const [k,x] of [['A',A],['B',B]]){if(x.poison>0&&x.pop>0){x.pop--;x.taken++;x.poison--;pois[k]=1;L.push(`${x.P.name}に毒が回った 1`)}}
   for(const [x,y] of [[A,B],[B,A]]){
-    if(has(x,'g6')&&y.taken>0&&x.scav<2&&x.pop>0){x.scav++;x.pop++;L.push('腐臭の空 +1')}
+    if(has(x,'g6')&&y.taken>0&&x.scav<2&&x.pop>0){fire(x,'g6');x.scav++;x.pop++;L.push('腐臭の空 +1')}
   }
   if(pb.d)A.prevDef=pb.d;if(pa.d)B.prevDef=pa.d;
-  for(const [x,y] of [[A,B],[B,A]]){if(has(x,'g27'))peek(S,x,y,L)}
+  for(const [x,y] of [[A,B],[B,A]]){if(has(x,'g27')){fire(x,'g27');peek(S,x,y,L)}}
   A.stunNow=A.stun;B.stunNow=B.stun;A.stun=false;B.stun=false;
   A.cur=null;B.cur=null;
-  const e={t,pa:{a:pa.a&&pa.a.id,d:pa.d&&pa.d.id},pb:{a:pb.a&&pb.a.id,d:pb.d&&pb.d.id},first,steps,pois,dA:A.taken,dB:B.taken,lines:L};
+  const awk={A:[pa.a,pa.d].filter(c=>c&&c.awk).map(c=>c.id),B:[pb.a,pb.d].filter(c=>c&&c.awk).map(c=>c.id)};
+  const e={t,pa:{a:pa.a&&pa.a.id,d:pa.d&&pa.d.id},pb:{a:pb.a&&pb.a.id,d:pb.d&&pb.d.id},first,steps,pois,dA:A.taken,dB:B.taken,lines:L,gk:GKT,awk};
+  GKT=null;
   b.log.unshift(e);
   b.turn++;
+  if(b.turn===EVT_TURN&&A.pop>0&&B.pop>0)applyEvent(S);
   if(A.pop<=0||B.pop<=0||b.turn>MAXTURN)finish(S);
   return e;
 }
@@ -785,7 +924,7 @@ const ATK_BASE=CARDS.filter(c=>c.kind==='atk'),DEF_BASE=CARDS.filter(c=>c.kind==
 function oppModel(s,o,t){
   const hiddenN=o.P.eco.filter(id=>!s.known.includes(id)).length;
   const atks=[],defs=[];
-  for(const id of s.known){if(!ready(o,id,t))continue;(C[id].kind==='atk'?atks:defs).push({c:C[id],w:1+.35*((s.seenN||{})[id]||0)})}
+  for(const id of s.known){if(!ready(o,id,t))continue;(C[id].kind==='atk'?atks:defs).push({c:effc(o,C[id]),w:1+.35*((s.seenN||{})[id]||0)})}
   if(hiddenN){
     const tr=traces(o.P);
     const pool=ATK_BASE.filter(c=>{const k=traceOf(c);return !k||tr.includes(k)});
@@ -797,8 +936,8 @@ function oppModel(s,o,t){
 function clone(x){return{...x,cool:{...x.cool},known:[...x.known],_in:0,_heal:0}}
 function cpuPickPair(S,s,o,seen){
   const t=S.b.turn;
-  const atks=canAtk(s,t).map(id=>C[id]),defs=canDef(s,t).map(id=>C[id]);
-  const m=seen?{atks:seen.a?[{c:seen.a,w:1}]:[],defs:[{c:seen.d,w:1}]}:oppModel(s,o,t);
+  const atks=canAtk(s,t).map(id=>effc(s,C[id])),defs=canDef(s,t).map(id=>effc(s,C[id]));
+  const m=seen?{atks:seen.a?[{c:effc(o,seen.a),w:1}]:[],defs:[{c:effc(o,seen.d),w:1}]}:oppModel(s,o,t);
   const FS={b:S.b};
   const valA=a=>{if(!m.defs.length)return 2;let v=0,w=0;
     for(const x of m.defs){const ss=clone(s),oo=clone(o);const L=[];if(x.c)vsDef(FS,ss,a,oo,x.c,t,L);else vsDef(FS,ss,a,oo,null,t,L);
@@ -809,7 +948,7 @@ function cpuPickPair(S,s,o,seen){
   const noise=seen?.15:.9;
   const a=atks.length?atks.map(c=>({c,v:valA(c)+R()*noise})).sort((x,y)=>y.v-x.v)[0].c:null;
   const d=defs.length?defs.map(c=>({c,v:valD(c)+R()*noise})).sort((x,y)=>y.v-x.v)[0].c:null;
-  return{a,d};
+  return{a:a&&C[a.id],d:d&&C[d.id]};
 }
 
 if(typeof module!=='undefined')module.exports={PAIR,CATN,CAT,BATTLE_BONUS,MAXTURN,cpuPickPair,canAtk,canDef,prio,side,has,nextOmen,newGame,C,CARDS,GAKU,GK,beginRound,selection,cpuEvolve,cpuSetup,refreshGaku,startBattle,resolveTurn,draw3,returnToDeck,traces,ROUNDS,DISASTER_ROUND,ECO,HAND,hintFor,gakuFormed};
@@ -929,7 +1068,8 @@ function mirror(S){
   sw(M,'me','cpu');
   if(M.res)sw(M.res,'me','cpu');
   if(M.b){const b=M.b;sw(b,'A','B');if(b.pend)sw(b.pend,'A','B');b.winner=ab(b.winner);
-    for(const e of b.log){sw(e,'pa','pb');sw(e,'pA','pB');sw(e,'dA','dB');if(e.pois)sw(e.pois,'A','B');if(e.p0)sw(e.p0,'A','B');e.first=ab(e.first);(e.steps||[]).forEach(r=>r.by=ab(r.by))}}
+    for(const e of b.log){sw(e,'pa','pb');sw(e,'pA','pB');sw(e,'dA','dB');if(e.pois)sw(e.pois,'A','B');if(e.p0)sw(e.p0,'A','B');e.first=ab(e.first);(e.steps||[]).forEach(r=>r.by=ab(r.by));(e.gk||[]).forEach(g=>g.who=ab(g.who));if(e.awk)sw(e.awk,'A','B')}
+    (b.gkStart||[]).forEach(g=>g.who=ab(g.who));if(b.ev){sw(b.ev.awk,'A','B');sw(b.ev.hit,'A','B')}}
   return M;
 }
 
@@ -1064,7 +1204,7 @@ const EVN=tag=>(DISASTERS[tag]||ENV_INFO[tag]).ev;
 const FIELD={寒冷:'cold',灼熱:'heat',渇水:'drought',洪水:'flood',暗闇:'dark',獲物不足:'scarce',穏やか:'calm',噴火:'eruption',隕石:'meteor',地震:'quake',酸欠:'anoxia',battle:'battle'};
 const LIGHT_FIELD=new Set(['寒冷','灼熱','渇水','穏やか']);
 let S=null,U={};
-function resetU(){U={waitAck:false,introShown:false,resDone:null,turnDone:null,focus:null,sel:null,replace:false,offer:null,offerSel:null,setupSel:[],name:'',mstack:[],bA:null,bD:null,cpuShown:null,anim:null,busy:false,result:null}}
+function resetU(){U={waitAck:false,introShown:false,resDone:null,turnDone:null,focus:null,sel:null,replace:false,offer:null,offerSel:null,setupSel:[],name:'',mstack:[],bA:null,bD:null,cpuShown:null,anim:null,busy:false,result:null,evSeen:false}}
 
 /* ---------- アイコン ---------- */
 const ICON={
@@ -1119,9 +1259,9 @@ function tcHTML(c,o={}){
   const size=o.size||'hand';
   const key=c.kind==='atk'?`<b>${BREAKS(c)}</b>を破る`:`<b>${CATN[c.cat]}</b>守り`;
   const box=size==='mini'?'':`<div class="cbox">${SPECK}<div class="nm">${esc(c.name)}</div><div class="key">${key}</div>${size==='full'&&c.eff?`<div class="eff">${esc(EFF[c.eff])}</div>`:''}${size==='full'?`<div class="ft"><span>${c.rare?'★ ':''}${esc(c.model)}</span><span>${c.env.length?c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join('　'):''}</span></div>`:''}</div>`;
-  return `<div class="tc ${size} ${c.kind} ty-${TCOL[c.cat]} ${c.rare?'rare':''} ${o.sel?'sel':''} ${o.dim?'dim':''} ${o.flip?'flipin':''} ${o.cls||''}" data-card="${c.id}" data-act="${o.act||'focus'}" style="--r:${o.r||0}deg;--w:${o.w||84}px">${SPECK}
+  return `<div class="tc ${size} ${c.kind} ty-${TCOL[c.cat]} ${c.rare?'rare':''} ${o.sel?'sel':''} ${o.dim?'dim':''} ${o.flip?'flipin':''} ${o.awk?'awk':''} ${o.awkh?'awkh':''} ${o.cls||''}" data-card="${c.id}" data-act="${o.act||'focus'}" style="--r:${o.r||0}deg;--w:${o.w||84}px">${SPECK}
    <div class="win"><div class="cart" style="background-image:url(${img(c)})">${o.rib?`<span class="rib ${o.rib}">学名</span>`:''}</div>${box}</div>
-   <div class="badge">${tic(c.cat)}</div>${o.rest?`<div class="rest">${o.rest}</div>`:''}</div>`;
+   <div class="badge">${tic(c.cat)}</div>${o.awk||o.awkh?'<div class="awks"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 7.1 7.1 2.4-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4z" fill="currentColor"/></svg></div>':''}${o.rest?`<div class="rest">${o.rest}</div>`:''}</div>`;
 }
 const hcHTML=(c,o={})=>tcHTML(c,{...o,size:'hand',cls:'hc',w:o.w||(o.five?66:84)});
 const mcHTML=(c,o={})=>tcHTML(c,{...o,size:'mini',cls:'mc',w:o.w||46});
@@ -1134,8 +1274,8 @@ const inBattle=()=>S&&S.b&&(S.phase==='battle'||S.phase==='end');
 function stripHTML(){
   const lab=['第1期','第2期','大災害','第4期','第5期','決戦'];
   const cur=S.phase==='round'?S.round-1:inBattle()?5:-1;
-  const extra=inBattle()?`<span class="tcount">ターン ${Math.min(S.b.turn,MAXTURN)}/${MAXTURN}</span>`:'';
-  return `<div class="strip"><div class="steps">${lab.map((l,i)=>`<span class="${i===cur?'cur':''} ${i<cur?'done':''} ${i===2?'dis':''}">${l}</span>`).join('<i>›</i>')}</div>${extra}${NET.role==='solo'?'':`<span id="conn" class="conn dot ${NET.online?'':'off'}"><i></i></span>`}<button class="ghost menu" data-act="rules">遊び方</button></div>`;
+  const extra=inBattle()?`<span class="tcount">ターン ${Math.min(S.b.turn,MAXTURN)}/${MAXTURN}${evOn()?`<em class="evtag">${esc(S.b.ev.title)}</em>`:S.b.turn<EVT_TURN?`<em class="evsoon">異変まで${EVT_TURN-S.b.turn}</em>`:''}</span>`:'';
+  return `<div class="strip"><div class="steps">${inBattle()?'<span class="cur">決戦</span>':lab.map((l,i)=>`<span class="${i===cur?'cur':''} ${i<cur?'done':''} ${i===2?'dis':''}">${l}</span>`).join('<i>›</i>')}</div>${extra}${NET.role==='solo'?'':`<span id="conn" class="conn dot ${NET.online?'':'off'}"><i></i></span>`}<button class="ghost menu" data-act="rules">遊び方</button></div>`;
 }
 function pips(n,max){let h='';for(let i=0;i<Math.max(n,max);i++)h+=`<i class="${i<n?'on':''}"></i>`;return `<span class="pips">${h}</span>`}
 function plHTML(who){
@@ -1147,14 +1287,15 @@ function plHTML(who){
   const pills=[];
   if(bs){if(bs.poison>0)pills.push(`<span class="pill bad">${ic('毒')}毒${bs.poison}</span>`);if(bs.stunNow)pills.push(`<span class="pill bad">${ic('すくみ')}すくみ</span>`);if(bs.dazzle)pills.push(`<span class="pill bad">${ic('目くらみ')}目くらみ</span>`)}
   const fastVis=who==='me'?P.eco.some(id=>C[id].traits.includes('素早い')):(g&&g.conds.includes('素早い'))||(bs&&S.b.A.known.some(id=>C[id].traits.includes('素早い')));
+  if(bs&&isAwk(bs,(bs.awk||[])[0]))pills.push(`<span class="pill awkp">目覚め${bs.awk.length}</span>`);
   if(fastVis)pills.push(`<span class="pill fast">${ic('素早い')}素早い</span>`);
   let right='';
   if(who==='cpu'){const t=traces(P);right=`<div class="traces"><small>痕跡</small><div>${t.length?t.map(x=>`<span data-act="trace" data-id="${x}">${trHTML(x)}</span>`).join(''):'<small>なし</small>'}</div>${bs?'':`<small>生態${P.eco.length}・手札${P.hand.length}</small>`}</div>`}
   return `<section class="pl ${who}" data-act="crt" data-id="${who}">${port}<div class="who"><div class="nm">${esc(P.species)}<small>${who==='me'?'あなた':OPP()}</small></div>${gk}<div class="popl">個体 <b>${Math.max(0,pop)}</b>${pips(Math.max(0,pop),bs?MAXPOP+BATTLE_BONUS:MAXPOP)}${pills.join('')}</div></div>${right}</section>`;
 }
 function render(){
-  document.body.className=(!S||S.phase==='title'?'istitle ':'')+'env-'+(!S||S.phase==='title'||S.phase==='lobby'||S.phase==='setup'?'none':inBattle()?'battle':S.event&&S.event.type==='disaster'?'dis':S.env);
-  const fk=!S||S.phase==='title'?'battle':S.phase==='lobby'||S.phase==='setup'?null:inBattle()?'battle':S.event?S.event.tag:null;
+  document.body.className=(!S||S.phase==='title'?'istitle ':'')+(evOn()?'evon ':'')+'env-'+(!S||S.phase==='title'||S.phase==='lobby'||S.phase==='setup'?'none':inBattle()?'battle':S.event&&S.event.type==='disaster'?'dis':S.env);
+  const fk=!S||S.phase==='title'?'battle':S.phase==='lobby'||S.phase==='setup'?null:inBattle()?(evOn()?S.b.ev.season:'battle'):S.event?S.event.tag:null;
   if(fk&&FIELD[fk]){document.body.style.setProperty('--field',`url(art/field/${FIELD[fk]}.webp)`);document.body.classList.add('hasart');document.body.classList.toggle('lightart',LIGHT_FIELD.has(fk))}else{document.body.style.removeProperty('--field');document.body.classList.remove('hasart','lightart')}
   const app=$('#app');
   if(!S||S.phase==='title'){app.innerHTML=titleHTML();return}
@@ -1195,30 +1336,30 @@ function lobbyHTML(){
 function oppRow(){
   if(!inBattle())return '';
   const B=S.b.B,A=S.b.A,t=S.b.turn;
-  return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可'}):backMC(42)).join('')}</div>`;
+  return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可',awk:isAwk(B,id)}):backMC(42)).join('')}</div>`;
 }
 function myRow(){
   if(inBattle())return '';
   const me=S.me;
-  return `<div class="ecorow ${U.replace?'pickme':''}"><span class="lbl">生態</span>${me.eco.map(id=>mcHTML(C[id],{act:U.replace?'replace':'focus'})).join('')}${Array(Math.max(0,ECO-me.eco.length)).fill(slotMC()).join('')}</div>`;
+  return `<div class="ecorow ${U.replace?'pickme':''}"><span class="lbl">生態</span>${me.eco.map(id=>mcHTML(C[id],{act:U.replace?'replace':'focus',awkh:awkHint(C[id])})).join('')}${Array(Math.max(0,ECO-me.eco.length)).fill(slotMC()).join('')}</div>`;
 }
 function eventHTML(){
   const ev=S.event,dis=ev.type==='disaster';const info=dis?DISASTERS[ev.tag]:ENV_INFO[ev.tag];
   const rule=dis?`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−2</b>`:ev.tag==='穏やか'?'全員 個体 <b>+1</b>':`<b>${ev.tag}</b>に強いカードが生態に1枚もないと 個体 <b>−1</b>`;
   const om=nextOmen(S);
   const omen=om?`次の期の予兆　<b>${om.tags.map(t=>ic(t)+EVN(t)+'（'+t+'）').join(' か ')}</b>`:'この期が終わると決戦';
-  const disOm=S.round<DISASTER_ROUND?`<br>大災害の予兆　<b>${S.disasterOmen.map(t=>ic(t)+t).join(' か ')}</b>`:'';
+  const disOm=(S.round<DISASTER_ROUND?`<br>大災害の予兆　<b>${S.disasterOmen.map(t=>ic(t)+t).join(' か ')}</b>`:'')+evOmenHTML();
   const nw=U.evNew;U.evNew=false;return `<div class="ev ${dis?'dis':''} ${nw?'new':''}"><div class="k">第${S.round}期${dis?'　大災害':''}</div><div class="evi">${ic(ev.tag)}</div><div class="t">${esc(info.ev)}</div><div class="d">${esc(info.d)}</div><div class="r">${rule}</div></div><div class="omen">${omen}${disOm}</div>`;
 }
 function handHTML(){
   if(inBattle()){
     const A=S.b.A,t=S.b.turn;const ids=A.P.eco;
     return `<div class="hand">${ids.map((id,i)=>{const c=C[id];const r=!ready(A,id,t)?'使えない':(c.kind==='atk'&&A.stunNow)?'すくみ':'';
-      return hcHTML(c,{five:1,act:'bcard',sel:U.bA===id||U.bD===id,dim:!!r,rest:r,r:(i-(ids.length-1)/2)*3})}).join('')}</div>`;
+      return hcHTML(c,{five:1,act:'bcard',sel:U.bA===id||U.bD===id,dim:!!r,rest:r,r:(i-(ids.length-1)/2)*3,awk:isAwk(A,id)})}).join('')}</div>`;
   }
   const me=S.me;
   if(!me.hand.length)return `<div class="hand"><span class="empty">手札なし</span></div>`;
-  return `<div class="hand">${me.hand.map((id,i)=>hcHTML(C[id],{act:'hand',sel:U.sel===id,rib:hintFor(me,id),r:(i-(me.hand.length-1)/2)*4})).join('')}</div>`;
+  return `<div class="hand">${me.hand.map((id,i)=>hcHTML(C[id],{act:'hand',sel:U.sel===id,rib:hintFor(me,id),r:(i-(me.hand.length-1)/2)*4,awkh:awkHint(C[id])})).join('')}</div>`;
 }
 const RS=()=>stepsHTML(['めくる','もらう','生態に入れる','終える'],roundStep());
 const BS=()=>stepsHTML(['攻め','守り','伏せる'],battleStep());
@@ -1261,8 +1402,8 @@ function arenaHTML(){
   const sh=an?null:oppShown();const mp=b.pend&&b.pend.A;
   const show=an?{oa:an.pb.a,od:an.pb.d,ma:an.pa.a,md:an.pa.d}:{oa:sh?sh.a:undefined,od:sh?sh.d:undefined,ma:mp?(mp.a?C[mp.a]:null):U.bA?C[U.bA]:null,md:mp?(mp.d?C[mp.d]:null):U.bD?C[U.bD]:null};
   const flip=an&&an.stage==='flip';
-  const oppCard=(c,kind)=>c===undefined?backMC(52,'伏'):c?mcHTML(c,{w:52,flip}):slotMC(52,kind+'なし');
-  const myCard=(c,kind,can)=>c?mcHTML(c,{w:52}):slotMC(52,an?kind+'なし':can?kind+'を選ぶ':kind+'は出せない');
+  const oppCard=(c,kind)=>c===undefined?backMC(52,'伏'):c?mcHTML(c,{w:52,flip,awk:isAwk(b.B,c.id)}):slotMC(52,kind+'なし');
+  const myCard=(c,kind,can)=>c?mcHTML(c,{w:52,awk:isAwk(A,c.id)}):slotMC(52,an?kind+'なし':can?kind+'を選ぶ':kind+'は出せない');
   let resL='',resR='',lungeL=false,lungeR=false;
   if(an&&(an.stage==='lanes'||an.stage==='done')){
     const st=an.e.steps.slice(0,an.stage==='done'?99:an.shown);
@@ -1284,6 +1425,74 @@ function arenaHTML(){
   if(!an&&b.turn===1&&b.startLines&&b.startLines.length)foot=`<div class="blog">${esc(b.startLines.join(' ／ '))}</div>`;
   return `<div class="arena">${L}${R}</div>${foot}`;
 }
+
+/* ---------- 異変と覚醒 ---------- */
+/* 異変の演出が終わるまでは、背景や覚醒の光を出さない */
+const evOn=()=>!!(S&&S.b&&S.b.ev&&U.evSeen);
+const isAwk=(s,id)=>evOn()&&!!s.awk&&s.awk.includes(id);
+const evTitle=(dis,sea)=>`${dis}の${SEASON_N[sea]}`;
+/* ラウンド中に読める「決戦の異変」の候補 */
+function evPreview(){
+  const dis=S.round>=DISASTER_ROUND?[S.disaster]:S.disasterOmen;
+  let sea=null;
+  if(S.round>=ROUNDS)sea=[evPlan(S).season];
+  else if(S.round===ROUNDS-1)sea=[...new Set(S.envOmen.map(e=>SEASON_N[e]?e:S.event.tag))].filter(e=>SEASON_N[e]);
+  return{dis,sea};
+}
+/* このカードは、いま読める異変で目覚めうるか */
+function awkHint(c){if(!AWAKEN[c.base]||S.phase!=='round')return false;const p=evPreview();
+  return c.env.some(v=>p.dis.includes(v)||(p.sea&&p.sea.includes(v)))}
+function evOmenHTML(){const p=evPreview();
+  return `<br>決戦の異変　<b>${p.dis.map(t=>ic(t)+t).join(' か ')} × ${p.sea?p.sea.map(t=>ic(t)+t).join(' か '):'第5期の季節'}</b>`}
+const awkLine=c=>{const w=AWAKEN[c.base];if(!w)return '';const envs=c.env.filter(e=>e!=='ALL');
+  return `<b>${envs.join('・')}</b>の異変で目覚める：<span class="effbox awkeff">${esc(EFF[w.eff])}</span><small>${esc(w.why)}</small>`};
+function introEvHTML(){const p=S.b.plan;if(!p)return '';const A=S.b.A;
+  const aw=A.P.eco.filter(id=>awakeIn(C[id],p.envs));const ok=readyFor(A.P,p.envs);
+  return `<div class="evintro"><div class="k">${EVT_TURN}ターン目の異変</div><div class="t">${esc(p.title)}</div><div class="d">${ic(p.dis)}${esc(p.dis)} × ${ic(p.season)}${esc(p.season)}　大災害と最後の季節が、重なって戻ってくる</div>
+   <p>どちらかに強いカードが生態に1枚もないと <b>−1</b>。${ok?'あなたは備えている。':'<b>あなたは備えていない。</b>'}</p>
+   <p>弱いカードの一部は、得意な環境で<b>目覚めて</b>強くなる。${aw.length?`あなたの生態で目覚めるのは<b>${aw.map(id=>'「'+esc(C[id].name)+'」').join('')}</b>。`:'あなたの生態で目覚めるカードはない。'}${OPP()}の生態で何枚目覚めるかは、そのときに分かる。</p></div>`}
+/* 4ターン目の異変：画面いっぱいの演出。タップで進む */
+function playEvent(ev){return new Promise(async res=>{
+  U.evSeen=true;
+  const el=$('#fx');const img=k=>`art/field/${FIELD[k]}.webp`;
+  let tapR=null;const tap=()=>new Promise(r=>{tapR=r});
+  const t0={v:0};fxCtl=()=>{if(Date.now()-t0.v>650&&tapR){const f=tapR;tapR=null;f()}};
+  const stage=(html,cls='')=>{t0.v=Date.now();el.innerHTML=`<div class="fx evfx ${cls}" style="--glow:#ffd27a">${html}</div>`};
+  try{navigator.vibrate&&navigator.vibrate([60,60,160])}catch(e){}
+  /* 1: 異変の名前 */
+  stage(`<div class="evbg a" style="background-image:url(${img(ev.dis)})"></div><div class="evbg b" style="background-image:url(${img(ev.season)})"></div><div class="evshade"></div>
+    <div class="evk">決戦 ${EVT_TURN}ターン目　異変</div><div class="evt">${[...ev.title].map((ch,i)=>`<span style="animation-delay:${900+i*110}ms">${esc(ch)}</span>`).join('')}</div>
+    <div class="evs">${ic(ev.dis)}${esc(ev.dis)}　×　${ic(ev.season)}${esc(ev.season)}<br><small>大災害と、最後の季節が重なって戻ってきた。決戦の最後まで続く</small></div><div class="tap on">タップで続ける</div>`,'shake');
+  render();await tap();
+  /* 2: 備えのない側 */
+  const nm={A:'あなた',B:OPP()};const hits=['A','B'].filter(k=>ev.hit[k]);
+  if(hits.length){stage(`<div class="evbg b on" style="background-image:url(${img(ev.season)})"></div><div class="evshade dark"></div>
+    <div class="evk">異変に備えていない</div>${hits.map(k=>`<div class="evhit">${nm[k]}　<b>−1</b><small>${esc(ev.dis)}にも${esc(ev.season)}にも強いカードが生態にない</small></div>`).join('')}<div class="tap on">タップで続ける</div>`,'shake');
+    render();await tap()}
+  /* 3: あなたの覚醒（1枚ずつ） */
+  const mine=ev.awk.A||[];
+  for(const id of mine){const c=C[id],w=AWAKEN[c.base];
+    try{navigator.vibrate&&navigator.vibrate([20,30,80])}catch(e){}
+    const pts=Array.from({length:26},()=>{const a=Math.random()*Math.PI*2,d=110+Math.random()*200;return `<i class="pt" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;animation-delay:${200+Math.round(Math.random()*200)}ms"></i>`}).join('');
+    stage(`<div class="evbg b on" style="background-image:url(${img(ev.season)})"></div><div class="evshade dark"></div><div class="flash"></div><div class="aura awk"></div>${pts}
+      <div class="evk">目覚めた</div><div class="awcard">${fcHTML(c,{w:150,act:'none',awk:1})}</div>
+      <div class="awtx"><b>「${esc(c.name)}」</b><span class="effbox awkeff">${esc(EFF[w.eff])}</span>${c.eff?`<small>もとの効果「${esc(EFF[c.eff])}」も残る</small>`:''}<i>${esc(w.why)}</i></div><div class="tap on">タップで続ける</div>`);
+    await tap()}
+  /* 4: 相手の生態 */
+  const n=(ev.awk.B||[]).length;
+  stage(`<div class="evbg b on" style="background-image:url(${img(ev.season)})"></div><div class="evshade dark"></div>
+    <div class="evk">${OPP()}の生態</div><div class="opbacks">${n?Array(n).fill(0).map((_,i)=>`<div class="obk" style="animation-delay:${i*180}ms">${backMC(64,'')}</div>`).join(''):''}</div>
+    <div class="awtx"><b>${n?`${n}枚が目覚めた`:'何も目覚めなかった'}</b><small>${n?'どのカードかは分からない。出てきたら光っている':''}${mine.length?'':'あなたの生態でも、何も目覚めなかった'}</small></div><div class="tap on">タップで決戦にもどる</div>`);
+  await tap();
+  el.innerHTML='';fxCtl=null;render();res();
+})}
+/* 学名が働いた瞬間 */
+function gkPop(g){return new Promise(res=>{
+  const k=GK[g.id];if(!k)return res();const mine=g.who==='A';
+  let el=$('#gkp');if(!el){el=document.createElement('div');el.id='gkp';document.body.appendChild(el)}
+  el.innerHTML=`<div class="gkp ${mine?'me':'op'} r-${k.rar}"><div class="gkpi">${gkHTML(k,70)}</div><div class="gkpt"><small>${mine?'あなた':OPP()}の学名が働いた</small><b>${esc(k.name)}</b><span>${esc(k.eff)}</span></div></div>`;
+  try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
+  setTimeout(()=>{const x=el.firstElementChild;x&&x.classList.add('out');setTimeout(()=>{el.innerHTML='';res()},280)},1700)})}
 
 /* ---------- 決戦：出すとこうなる（表示だけ。進行には触らない） ---------- */
 const GENC=(cat,kind)=>({id:'_g'+cat,name:CATN[cat]+(kind==='atk'?'攻め':'守り'),kind,cat,eff:'',traits:[],env:[]});
@@ -1318,22 +1527,23 @@ function hitText(atkBy,x){
 /* c に対する行。c があなたのカードなら相手の候補と、相手のカードならあなたの手札と当てる */
 function outcomeRows(c){
   const A=S.b.A,B=S.b.B,t=S.b.turn;const mine=A.P.eco.includes(c.id);const rows=[];
+  const ea=id=>effc(A,C[id]),eb=id=>effc(B,C[id]);c=mine?effc(A,C[c.id]):effc(B,C[c.id]);
   const row=(lab,cat,res,gen)=>rows.push({lab,cats:cat?[cat]:[],...res,gen});
   if(mine){
     const sh=oppShown();
     if(c.kind==='atk'){
-      if(sh){row(sh.d?`相手の「${esc(sh.d.name)}」`:'相手は守りなし',sh.d&&sh.d.cat,hitText('me',simHit('me',c,sh.d)));return rows}
-      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='def'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',c,C[x]))));
+      if(sh){row(sh.d?`相手の「${esc(sh.d.name)}」`:'相手は守りなし',sh.d&&sh.d.cat,hitText('me',simHit('me',c,sh.d&&eb(sh.d.id))));return rows}
+      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='def'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',c,eb(x)))));
       ['堅','逃','隠'].forEach(k=>row(`「${CATN[k]}」`,k,hitText('me',simHit('me',c,GENC(k,'def'))),'守り'));
     }else{
-      if(sh){row(sh.a?`相手の「${esc(sh.a.name)}」`:'相手は攻めなし',sh.a&&sh.a.cat,sh.a?hitText('op',simHit('op',sh.a,c)):{v:'攻めは来ない',good:true,d:''});return rows}
+      if(sh){row(sh.a?`相手の「${esc(sh.a.name)}」`:'相手は攻めなし',sh.a&&sh.a.cat,sh.a?hitText('op',simHit('op',eb(sh.a.id),c)):{v:'攻めは来ない',good:true,d:''});return rows}
       if(B.stunNow){row('相手はすくみ',null,{v:'攻めは来ない',good:true,d:''});return rows}
-      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='atk'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',C[x],c))));
+      B.P.eco.filter(x=>A.known.includes(x)&&C[x].kind==='atk'&&ready(B,x,t)).forEach(x=>row(`「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',eb(x),c))));
       ['力','速','感'].forEach(k=>row(`「${CATN[k]}」`,k,hitText('op',simHit('op',GENC(k,'atk'),c)),'攻め'));
     }
   }else{
-    if(c.kind==='def')canAtk(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',C[x],c))));
-    else canDef(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',c,C[x]))));
+    if(c.kind==='def')canAtk(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('me',simHit('me',ea(x),c))));
+    else canDef(A,t).forEach(x=>row(`あなたの「${esc(C[x].name)}」`,C[x].cat,hitText('op',simHit('op',c,ea(x)))));
   }
   /* 型ごとの行は、結果が同じものをまとめる */
   const out=[];for(const r of rows){const m=r.gen&&out.find(o=>o.gen&&o.v===r.v&&o.d===r.d);if(m){m.cats.push(...r.cats);m.lab+=r.lab}else out.push({...r})}
@@ -1350,7 +1560,7 @@ function opanelHTML(){
   const sh=oppShown();const anyKnown=B.P.eco.some(x=>A.known.includes(x));
   const note=sh?`${OPP()}は目くらみ。${OPP()}の手はもう決まっている`:anyKnown?'見えている相手のカードと、型ごとの結果':'相手のカードはまだ見えていない。型ごとの結果';
   return `<div id="opanel" data-act="unfocus"><div class="oh"><span class="kindtag ${c.kind}">${KIND(c)}</span>${tic(c.cat,'in')}<b>${esc(c.name)}</b>${sel?'<span class="osel">選んでいる</span>':''}<span class="opop">あなた ${A.pop}　${OPP()} ${B.pop}</span></div>
-  <div class="otx">${cardText(c)}</div>${why?`<div class="owhy">${why}</div>`:''}
+  <div class="otx">${cardText(c)}</div>${isAwk(A,c.id)?`<div class="oawk">目覚めている：${esc(EFF[AWAKEN[c.base].eff])}</div>`:''}${why?`<div class="owhy">${why}</div>`:''}
   <div class="ot">出すとこうなる<small>${note}</small></div>${rowsHTML(outcomeRows(c))}${gkNote()}
   <div class="ofoot">タップで台にもどる</div></div>`;
 }
@@ -1404,27 +1614,27 @@ function renderModal(){
   el.innerHTML=`<div class="ov" data-act="${m.lock?'none':'bg'}"><div class="box">${modalBody(m)}</div></div>`;
 }
 function modalBody(m){
-  if(m.type==='card'&&inBattle()&&S.phase==='battle'){const c=C[m.id];const rows=outcomeRows(c);const mine=S.b.A.P.eco.includes(c.id);
+  if(m.type==='card'&&inBattle()&&S.phase==='battle'){const c0=C[m.id];const mine=S.b.A.P.eco.includes(c0.id);const c=mine?(isAwk(S.b.A,c0.id)?effc(S.b.A,c0):c0):(isAwk(S.b.B,c0.id)?effc(S.b.B,c0):c0);const rows=outcomeRows(c0);
     return `<div class="det">${tcHTML(c,{size:'mini',w:120,act:'none'})}<dl><dd class="dname"><span class="kindtag ${c.kind}">${KIND(c)}</span><b>${esc(c.name)}</b></dd>
       <dt>型</dt><dd class="dtype ty-${TCOL[c.cat]}">${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
-      <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd></dl></div>
+      <dt>効果</dt><dd>${c.awk?`<span class="effbox awkeff">目覚めた：${esc(EFF[c.eff])}</span>${c.eff2?`<span class="effbox">${esc(EFF[c.eff2])}</span>`:''}`:c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>${!c.awk&&AWAKEN[c.base]&&!evOn()?`<dt>覚醒</dt><dd class="awkdd">${awkLine(c)}</dd>`:''}</dl></div>
       ${rows.length?`<div class="ot">${mine?'出すとこうなる':'あなたの手札と当てると'}</div><div class="orows">${rowsHTML(rows)}</div>`:''}<div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='card'){const c=C[m.id];const tr=traceOf(c);
     return `<div class="det">${tcHTML(c,{size:'mini',w:150,act:'none'})}<dl><dd class="dname"><span class="kindtag ${c.kind}">${KIND(c)}</span><b>${esc(c.name)}</b></dd>
       <dt>型</dt><dd class="dtype ty-${TCOL[c.cat]}">${tic(c.cat,'in')}<b>${CATN[c.cat]}</b><small>${c.kind==='atk'?`同じ色の「${BREAKS(c)}」守りを破る。ほかの守りには防がれる。`:`同じ色の「${CATN[PAIR_INV[c.cat]]}」攻めに破られる。ほかの攻めは防ぐ。`}</small></dd>
-      <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>
+      <dt>効果</dt><dd>${c.eff?`<span class="effbox">${esc(EFF[c.eff])}</span>`:'<span class="none">なし</span>'}</dd>${AWAKEN[c.base]?`<dt>覚醒</dt><dd class="awkdd">${awkLine(c)}</dd>`:''}
       <dt>強い季節</dt><dd class="chips">${c.env.length?c.env.map(envChip).join(''):'<span class="none">なし</span>'}</dd>
       <dt>特徴</dt><dd class="chips">${c.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</dd>
       ${c.kind==='atk'?`<dt>痕跡</dt><dd class="dmute">${tr?`${trHTML(tr,'sm')}${TRACE_N[tr]}が体に残り、相手に見える`:'残らない（相手に気づかれない）'}</dd>`:''}<dt>もとになった生き物</dt><dd class="dmodel"><b>${esc(c.model)}</b>${c.rare?'　<span class="gem">★</span><small>珍しいカード</small>':''}</dd></dl></div>${TIPS[c.id]?`<div class="tipbox"><span class="tiph">${ic('のぞき見')}豆知識</span>${esc(TIPS[c.id])}</div>`:''}<div></div><div class="row"><button data-act="close">閉じる</button></div>`}
   if(m.type==='offer'){
-    return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id)})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
+    return `<h3>山から3枚めくった</h3><p class="sub">1枚を手札にもらう。残りは山の下に戻る。長押しでくわしく。</p><div class="deal">${(S.me.offer||[]).map(id=>fcHTML(C[id],{act:'offersel',sel:U.offerSel===id,rib:hintFor(S.me,id),awkh:awkHint(C[id])})).join('')}</div><div class="row"><button class="main" data-act="offertake" ${U.offerSel?'':'disabled'}>この1枚をもらう</button></div>`}
   if(m.type==='result'){const r=S.res;
     const row=(P,x,who)=>{const sv=P.eco.find(id=>strongIn(C[id],r.tag));const why=r.tag==='穏やか'?'実りの季節で数を増やした':x.ok?`${r.tag}に強い「${C[sv].name}」がいた`:`${r.tag}に強いカードがなかった`;
       return `<div class="res-row ${x.d<0?'ng':x.d>0?'ok':'ev'}"><b>「${esc(P.species)}」${who}</b><span class="v">${x.d<0?x.d:x.d>0?'+'+x.d:'±0'}</span><small>${esc(why)}　→ 個体 ${P.pop}</small></div>`};
     const last=S.round>=ROUNDS||S.me.pop<=0||S.cpu.pop<=0;
     return `<h3>${esc(EVN(r.tag))}（${r.tag}）の淘汰</h3>${row(S.me,r.me,'あなた')}${row(S.cpu,r.cpu,OPP())}<div class="row"><button class="main" data-act="resok">${S.me.pop<=0||S.cpu.pop<=0?'結果へ':S.round>=ROUNDS?'決戦へ':'次の期へ'}</button></div>`}
   if(m.type==='intro'){const b=S.b;
-    return `<h3>決戦</h3><div class="rules"><p>毎ターン、<b>攻めと守りを1枚ずつ</b>伏せて同時に出す。</p><p>あなたの攻めは相手の守りに、相手の攻めはあなたの守りに当たる。<b>同じ色</b>なら破って <b>−2</b>、違えば防がれる。</p>${MRULE()}<p>相手の生態は伏せられている。手がかりは<b>痕跡</b>と、出てきたカード。<b>素早い</b>方が先に当たり、相手が倒れたら相手の攻めは届かない。</p><p>決戦の始めに個体<b>+${BATTLE_BONUS}</b>。${MAXTURN}ターンで決着しなければ、個体の多い方が勝ち。</p>${b.startLines.length?`<p style="color:#ffcfa0">${esc(b.startLines.join(' ／ '))}</p>`:''}</div><div class="row"><button class="main" data-act="introgo">始める</button></div>`}
+    return `<h3>決戦</h3><div class="rules"><p>毎ターン、<b>攻めと守りを1枚ずつ</b>伏せて同時に出す。</p><p>あなたの攻めは相手の守りに、相手の攻めはあなたの守りに当たる。<b>同じ色</b>なら破って <b>−2</b>、違えば防がれる。</p>${MRULE()}<p>相手の生態は伏せられている。手がかりは<b>痕跡</b>と、出てきたカード。<b>素早い</b>方が先に当たり、相手が倒れたら相手の攻めは届かない。</p><p>決戦の始めに個体<b>+${BATTLE_BONUS}</b>。${MAXTURN}ターンで決着しなければ、個体の多い方が勝ち。</p>${introEvHTML()}${b.startLines.length?`<p style="color:#ffcfa0">${esc(b.startLines.join(' ／ '))}</p>`:''}</div><div class="row"><button class="main" data-act="introgo">始める</button></div>`}
   if(m.type==='crt'){const P=m.id==='me'?S.me:S.cpu;const g=P.gaku?GK[P.gaku]:null;let h='';
     if(g)h+=`<div class="det">${gkHTML(g,150)}<dl><dt>${m.id==='cpu'?OPP()+'の種':'あなたの種'}</dt><dd><b style="font-size:17px">${esc(P.species)}</b></dd><dt>学名（${g.rar}）</dt><dd><i>${esc(g.latin)}</i><br>${esc(g.name)}</dd><dt>効果</dt><dd>${esc(g.eff)}</dd><dt>レシピ</dt><dd>${esc(g.conds.join(' ＋ '))}</dd><dt>もとになった生き物</dt><dd>${esc(g.model)}</dd></dl></div>`;
     else h+=`<h3>「${esc(P.species)}」</h3><p class="sub">学名 未記載。生態のカードの特徴が学名のレシピに合うと、学名がつく。</p>`;
@@ -1444,6 +1654,7 @@ function modalBody(m){
    <p>期の終わりに<b>淘汰</b>。その季節に強いカードが生態に1枚もないと −1。実りの季節は +1。第3期は大災害で −2。次の期は予兆で2択まで分かる。</p>
    <p>生態のカードの特徴がレシピに合うと<b>学名</b>がつき、決戦で効く力を得る。</p>
    <p>相手の生態は伏せられている。手がかりは<b>痕跡</b>（顎や爪など、目に見える武器が体に残す跡）と学名。毒や感覚のような見えない力は痕跡を残さない。</p>
+   <p><b>決戦${EVT_TURN}ターン目の異変</b>：大災害と、最後の期の季節が重なって戻ってくる。どちらかに強いカードが生態にないと −1。弱いカードの一部は得意な環境で<b>目覚めて</b>強くなる（光る印のカード）。予兆から読んで備えられる。</p>
    <p><b>決戦</b>：攻めと守りを1枚ずつ伏せて同時に出す。攻めと守りが<b>同じ色</b>なら破って −2、違えば防がれる。素早い方が先に当たる。最大${MAXTURN}ターン。</p>${MRULE()}
    <p>${ic('毒')}毒：2ターン、ターンの終わりに −1。${ic('すくみ')}すくみ：次のターン攻めを出せない。${ic('目くらみ')}目くらみ：次のターン、手を先に見せる。${ic('のぞき見')}のぞき見：相手の伏せカードを1枚見る。</p></div><div class="row"><button data-act="close">閉じる</button></div>`;
   return '';
@@ -1505,9 +1716,12 @@ function onState(nv){
     if(S.res&&(!prev.res||prev.res.round!==S.res.round))queue(()=>new Promise(res=>{U.resDone=res;openModal({type:'result',lock:true})}));
     const pl=prev.b?prev.b.log.length:0;
     if(S.b&&S.b.log.length>pl){const e=S.b.log[0];queue(()=>animateTurn(e))}
+    if(S.b&&S.b.ev&&!(prev.b&&prev.b.ev)){const ev=snap(S.b.ev);queue(()=>playEvent(ev))}
+    if(S.b&&!prev.b&&(S.b.gkStart||[]).length){const gs=snap(S.b.gkStart);queue(async()=>{for(const g of gs)await gkPop(g)})}
     if(S.b&&prev.b){const a=prev.b.A.lastPeek,b=S.b.A.lastPeek;if(b!=null&&b!==a)toast(b?`のぞき見：「${C[b].name}」`:'のぞけなかった')}
     if(S.phase==='round'&&prev.phase==='setup')U.evNew=true;
   }else if(S.phase==='battle'&&!S.b.log.length)queue(()=>new Promise(res=>{U.resDone=res;openModal({type:'intro',lock:true})}));
+  if(!prev&&S.b&&S.b.ev)U.evSeen=true;
   if(S.phase==='end'&&!S.b&&(!prev||prev.phase!=='end'))queue(()=>{openModal({type:'end',lock:true})});
   if(S.me.offer&&!U.mstack.some(m=>m.type==='offer'))openModal({type:'offer',lock:true});
   if(!S.me.offer&&U.mstack.some(m=>m.type==='offer')){U.mstack=U.mstack.filter(m=>m.type!=='offer');renderModal()}
@@ -1524,6 +1738,7 @@ async function animateTurn(e){
   U.anim.stage='lanes';
   for(let i=0;i<e.steps.length;i++){U.anim.shown=i+1;render();await sleep(900)}
   if(!e.steps.length){render();await sleep(500)}
+  for(const g of (e.gk||[]))await gkPop(g);
   U.anim.stage='done';render();
   popDmg('me',e.dA);popDmg('cpu',e.dB);
   await new Promise(res=>{U.turnDone=res});
