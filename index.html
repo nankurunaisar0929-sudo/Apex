@@ -462,6 +462,44 @@ body.evon::before{animation:evpulse 3.5s ease-in-out infinite alternate}
 .ev .oml .hn{white-space:nowrap}
 .ev .oml .hn .ic{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
 .ev .oml i{font-style:normal;font-size:10px;color:var(--muted)}
+/* のぞき見・状態の知らせ */
+#pkp{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#pkp.on{display:flex}
+.pkc{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 18px 14px;border-radius:16px;background:rgba(18,16,22,.95);border:1px solid #9fd3ff55;box-shadow:0 0 40px #6fb7ff44,0 14px 40px #000c;max-width:84%;animation:pkin .35s cubic-bezier(.2,1.4,.4,1) both}
+.pkc.op{border-color:#ff9a8a66;box-shadow:0 0 40px #ff6a5a33,0 14px 40px #000c}
+.pkh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.15em;color:#bfe3ff}
+.pkc.op .pkh{color:#ffb6a8}
+.pkh .ic{width:22px;height:22px}
+.pkcard{animation:pkflip .7s .1s cubic-bezier(.3,1.3,.5,1) both;filter:drop-shadow(0 0 14px #6fb7ff88)}
+.pkc.op .pkcard{filter:drop-shadow(0 0 14px #ff6a5a77)}
+.pkt{text-align:center;font-size:14px;color:#efe4cc;line-height:1.5}
+.pkt b{color:#fff}
+.pkt small{display:block;font-size:11px;color:var(--muted)}
+@keyframes pkin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes pkflip{0%{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.pkc.out,.stc.out{animation:gkout .26s forwards}
+.stc{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-width:250px;max-width:86%;padding:14px 18px;border-radius:16px;background:rgba(22,16,26,.95);border:1px solid #ffffff2a;box-shadow:0 14px 40px #000c;animation:slam .45s cubic-bezier(.2,1.5,.4,1) both}
+.stc .sti{width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#0006}
+.stc .sti .ic{width:30px;height:30px}
+.stc .stt{display:flex;flex-direction:column;gap:2px}
+.stc .stt b{font-size:17px;color:#fff3da}
+.stc .stt b em{font-style:normal;color:#d89bff;font-size:22px;margin-left:4px}
+.stc .stt small{font-size:11.5px;color:#d9c9a5}
+.stc.st-毒{background:linear-gradient(160deg,rgba(52,18,64,.96),rgba(18,30,16,.96));border-color:#b46be088;box-shadow:0 0 34px #9a4ad055,0 14px 40px #000c}
+.stc.st-毒 .sti{background:#4a1a5c;box-shadow:0 0 16px #b46be0aa;color:#e2b6ff}
+.stc.st-すくみ .sti{background:#4a3a10;box-shadow:0 0 16px #ffcf6a88}
+.stc.st-目くらみ .sti{background:#3a3626;box-shadow:0 0 22px #fffa;color:#fff8d8}
+.stc.st-目くらみ{animation:slam .45s cubic-bezier(.2,1.5,.4,1) both,flashw .5s}
+@keyframes flashw{0%{box-shadow:0 0 0 2000px #fff9}100%{box-shadow:0 14px 40px #000c}}
+.stc .drip{position:absolute;top:-8px;width:7px;height:18px;border-radius:0 0 6px 6px;background:linear-gradient(#b46be0,#6fbf5a);opacity:.85;animation:drip 1.2s ease-in infinite}
+@keyframes drip{0%{transform:translateY(0) scaleY(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(90px) scaleY(1.2);opacity:0}}
+.stc.tick{animation:slam .4s cubic-bezier(.2,1.5,.4,1) both,ptick .6s .1s}
+@keyframes ptick{30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.pl.poisoned{animation:plpois .9s}
+@keyframes plpois{0%,100%{box-shadow:none}30%{box-shadow:inset 0 0 0 2px #b46be0,0 0 26px #9a4ad0aa;background:#3a1a4a88}}
+/* 目の印：相手にのぞき見で知られている/のぞき見で知った */
+.eyeb{position:absolute;top:-6px;left:-6px;width:19px;height:19px;border-radius:50%;background:#16202c;border:1px solid #9fd3ff;display:grid;place-items:center;z-index:5;box-shadow:0 0 8px #6fb7ff88}
+.eyeb .ic{width:13px;height:13px}
 </style></head><body><div id="app"></div><div id="modal"></div><div id="fx"></div><div id="toast"></div>
 <script>
 /* ===== 頂点への進化 v2 エンジン(DOMなし) ===== */
@@ -748,7 +786,7 @@ const hasFast=s=>s.P.eco.some(id=>C[id].traits.includes('素早い'));
 /* 効果の判定。覚醒したカードは eff(覚醒の効果) と eff2(もとの効果) の両方を持つ */
 const E=(c,tok)=>!!c&&(c.eff===tok||c.eff2===tok);
 /* 学名が実際に働いた瞬間を記録する(演出用)。resolveTurn の中だけで記録 */
-let GKT=null;
+let GKT=null,PKT=null,STT=null;
 function fire(s,id){if(GKT&&has(s,id)&&!GKT.some(x=>x.who===s.k&&x.id===id))GKT.push({who:s.k,id});return has(s,id)}
 /* 覚醒を反映したカード */
 function effc(s,c){if(!c||!s.awk||!s.awk.includes(c.id))return c;const w=AWAKEN[c.base];return{...c,eff:w.eff,eff2:c.eff,awk:true}}
@@ -760,7 +798,7 @@ function prio(s,p,o,po){
 }
 function startBattle(S){
   const a=side(S.me),b=side(S.cpu);a.k='A';b.k='B';
-  const L=[];GKT=[];
+  const L=[];GKT=[];PKT=[];STT=[];
   if(has(a,'g35')&&b.gaku){fire(a,'g35');b.gon=false;L.push(`顎門の海竜:${b.P.name}の学名を呑み込んだ`)}
   if(has(b,'g35')&&a.gaku){fire(b,'g35');a.gon=false;L.push(`顎門の海竜:${a.P.name}の学名を呑み込んだ`)}
   S.b={A:a,B:b,turn:1,log:[],plan:evPlan(S)};
@@ -769,7 +807,7 @@ function startBattle(S){
     if(has(x,'g36')){fire(x,'g36');peek(S,x,y,L);peek(S,x,y,L)}
     if(has(x,'g23')){fire(x,'g23');setDazzle(y,L)}
   }
-  S.b.startLines=L;S.b.gkStart=GKT;GKT=null;
+  S.b.startLines=L;S.b.gkStart=GKT;S.b.pkStart=PKT;S.b.stStart=STT;GKT=null;PKT=null;STT=null;
   S.phase='battle';
 }
 /* ===== 決戦4ターン目の異変 =====
@@ -794,11 +832,11 @@ function applyEvent(S){
 function peek(S,x,y,L){
   if(has(y,'g29')){fire(y,'g29');L&&L.push(`${y.P.name}は雪の幽霊の力でのぞかれない`);return null}
   const hidden=y.P.eco.filter(id=>!x.known.includes(id));if(!hidden.length)return null;
-  const id=pick(hidden);x.known.push(id);L&&L.push(`${x.P.name}は相手の伏せカードを1枚のぞいた`);return id;
+  const id=pick(hidden);x.known.push(id);x.peeked=(x.peeked||[]).concat(id);if(PKT)PKT.push({who:x.k,id});L&&L.push(`${x.P.name}は相手の伏せカードを1枚のぞいた`);return id;
 }
-function setPoison(s,n,L){if(has(s,'g16')||has(s,'g40')){fire(s,has(s,'g16')?'g16':'g40');return}s.poison=Math.max(s.poison,n);L.push(`${s.P.name}は毒を受けた`)}
-function setStun(s,L){if(has(s,'g40')){fire(s,'g40');return}s.stun=true;L.push(`${s.P.name}はすくんだ(次は攻めを出せない)`)}
-function setDazzle(s,L){if(has(s,'g29')){fire(s,'g29');return}s.dazzle=true;L.push(`${s.P.name}は目がくらんだ(次は先に手を見せる)`)}
+function setPoison(s,n,L){if(has(s,'g16')||has(s,'g40')){fire(s,has(s,'g16')?'g16':'g40');return}s.poison=Math.max(s.poison,n);if(STT)STT.push({who:s.k,type:'毒',n});L.push(`${s.P.name}は毒を受けた`)}
+function setStun(s,L){if(has(s,'g40')){fire(s,'g40');return}s.stun=true;if(STT)STT.push({who:s.k,type:'すくみ'});L.push(`${s.P.name}はすくんだ(次は攻めを出せない)`)}
+function setDazzle(s,L){if(has(s,'g29')){fire(s,'g29');return}s.dazzle=true;if(STT)STT.push({who:s.k,type:'目くらみ'});L.push(`${s.P.name}は目がくらんだ(次は先に手を見せる)`)}
 function atkBonus(s,o){let b=0;
   if(has(s,'g34')){fire(s,'g34');b++}else if(has(s,'g40')){fire(s,'g40');b++}
   if(has(s,'g28')&&o.P.eco.some(id=>C[id].traits.includes('大きな体'))){fire(s,'g28');b++}
@@ -887,7 +925,7 @@ function land(x,y,L){
 }
 /* 1ターン解決。pa/pb = {a:攻めカード|null, d:守りカード|null} */
 function resolveTurn(S,pa,pb){
-  const b=S.b,A=b.A,B=b.B,t=b.turn;const L=[],steps=[];GKT=[];
+  const b=S.b,A=b.A,B=b.B,t=b.turn;const L=[],steps=[];GKT=[];PKT=[];STT=[];
   pa={a:effc(A,pa.a),d:effc(A,pa.d)};pb={a:effc(B,pb.a),d:effc(B,pb.d)};
   for(const x of [A,B]){x._in=0;x._heal=0;x.taken=0;x.firstNow=false}
   A.cur=pa.a;B.cur=pb.a;
@@ -923,8 +961,8 @@ function resolveTurn(S,pa,pb){
   A.stunNow=A.stun;B.stunNow=B.stun;A.stun=false;B.stun=false;
   A.cur=null;B.cur=null;
   const awk={A:[pa.a,pa.d].filter(c=>c&&c.awk).map(c=>c.id),B:[pb.a,pb.d].filter(c=>c&&c.awk).map(c=>c.id)};
-  const e={t,pa:{a:pa.a&&pa.a.id,d:pa.d&&pa.d.id},pb:{a:pb.a&&pb.a.id,d:pb.d&&pb.d.id},first,steps,pois,dA:A.taken,dB:B.taken,lines:L,gk:GKT,awk};
-  GKT=null;
+  const e={t,pa:{a:pa.a&&pa.a.id,d:pa.d&&pa.d.id},pb:{a:pb.a&&pb.a.id,d:pb.d&&pb.d.id},first,steps,pois,dA:A.taken,dB:B.taken,lines:L,gk:GKT,awk,pk:PKT,st:STT};
+  GKT=null;PKT=null;STT=null;
   b.log.unshift(e);
   b.turn++;
   if(b.turn===EVT_TURN&&A.pop>0&&B.pop>0)applyEvent(S);
@@ -1048,7 +1086,7 @@ function applyAction(S,who,a){
   case 'peek':{
     if(S.phase!=='battle')return false;
     const s=sideOf(S,who);if(!has(s,'g17')||s.peekUsed)return false;
-    s.peekUsed=true;const L=[];s.lastPeek=peek(S,s,otherOf(S,who),L)||'';return true}
+    s.peekUsed=true;const L=[];PKT=[];s.lastPeek=peek(S,s,otherOf(S,who),L)||'';S.b.pkAct={seq:((S.b.pkAct&&S.b.pkAct.seq)||0)+1,list:PKT};PKT=null;return true}
   }
   return false;
 }
@@ -1085,8 +1123,8 @@ function mirror(S){
   sw(M,'me','cpu');
   if(M.res)sw(M.res,'me','cpu');
   if(M.b){const b=M.b;sw(b,'A','B');if(b.pend)sw(b.pend,'A','B');b.winner=ab(b.winner);
-    for(const e of b.log){sw(e,'pa','pb');sw(e,'pA','pB');sw(e,'dA','dB');if(e.pois)sw(e.pois,'A','B');if(e.p0)sw(e.p0,'A','B');e.first=ab(e.first);(e.steps||[]).forEach(r=>r.by=ab(r.by));(e.gk||[]).forEach(g=>g.who=ab(g.who));if(e.awk)sw(e.awk,'A','B')}
-    (b.gkStart||[]).forEach(g=>g.who=ab(g.who));if(b.ev){sw(b.ev.awk,'A','B');sw(b.ev.hit,'A','B')}}
+    for(const e of b.log){sw(e,'pa','pb');sw(e,'pA','pB');sw(e,'dA','dB');if(e.pois)sw(e.pois,'A','B');if(e.p0)sw(e.p0,'A','B');e.first=ab(e.first);(e.steps||[]).forEach(r=>r.by=ab(r.by));(e.gk||[]).forEach(g=>g.who=ab(g.who));(e.pk||[]).forEach(g=>g.who=ab(g.who));(e.st||[]).forEach(g=>g.who=ab(g.who));if(e.awk)sw(e.awk,'A','B')}
+    for(const k of ['gkStart','pkStart','stStart'])(b[k]||[]).forEach(g=>g.who=ab(g.who));if(b.pkAct)b.pkAct.list.forEach(g=>g.who=ab(g.who));if(b.ev){sw(b.ev.awk,'A','B');sw(b.ev.hit,'A','B')}}
   return M;
 }
 
@@ -1319,9 +1357,9 @@ function tcHTML(c,o={}){
   const size=o.size||'hand';
   const key=c.kind==='atk'?`<b>${BREAKS(c)}</b>を破る`:`<b>${CATN[c.cat]}</b>守り`;
   const box=size==='mini'?'':`<div class="cbox">${SPECK}<div class="nm">${esc(c.name)}</div><div class="key">${key}</div>${size==='full'&&c.eff?`<div class="eff">${esc(EFF[c.eff])}</div>`:''}${size==='full'?`<div class="ft"><span>${c.rare?'★ ':''}${esc(c.model)}</span><span>${c.env.length?c.env.map(e=>e==='ALL'?'すべて':ic(e)+e).join('　'):''}</span></div>`:''}</div>`;
-  return `<div class="tc ${size} ${c.kind} ty-${TCOL[c.cat]} ${c.rare?'rare':''} ${o.sel?'sel':''} ${o.dim?'dim':''} ${o.flip?'flipin':''} ${o.awk?'awk':''} ${o.awkh?'awkh':''} ${o.cls||''}" data-card="${c.id}" data-act="${o.act||'focus'}" style="--r:${o.r||0}deg;--w:${o.w||84}px">${SPECK}
+  return `<div class="tc ${size} ${c.kind} ty-${TCOL[c.cat]} ${c.rare?'rare':''} ${o.sel?'sel':''} ${o.dim?'dim':''} ${o.flip?'flipin':''} ${o.awk?'awk':''} ${o.awkh?'awkh':''} ${o.eye?'eye':''} ${o.cls||''}" data-card="${c.id}" data-act="${o.act||'focus'}" style="--r:${o.r||0}deg;--w:${o.w||84}px">${SPECK}
    <div class="win"><div class="cart" style="background-image:url(${img(c)})">${o.rib?`<span class="rib ${o.rib}">学名</span>`:''}</div>${box}</div>
-   <div class="badge">${tic(c.cat)}</div>${o.awk||o.awkh?'<div class="awks"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 7.1 7.1 2.4-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4z" fill="currentColor"/></svg></div>':''}${o.rest?`<div class="rest">${o.rest}</div>`:''}</div>`;
+   <div class="badge">${tic(c.cat)}</div>${o.eye?`<div class="eyeb">${ic('のぞき見')}</div>`:''}${o.awk||o.awkh?'<div class="awks"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 7.1 7.1 2.4-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4z" fill="currentColor"/></svg></div>':''}${o.rest?`<div class="rest">${o.rest}</div>`:''}</div>`;
 }
 const hcHTML=(c,o={})=>tcHTML(c,{...o,size:'hand',cls:'hc',w:o.w||(o.five?66:84)});
 const mcHTML=(c,o={})=>tcHTML(c,{...o,size:'mini',cls:'mc',w:o.w||46});
@@ -1396,7 +1434,7 @@ function lobbyHTML(){
 function oppRow(){
   if(!inBattle())return '';
   const B=S.b.B,A=S.b.A,t=S.b.turn;
-  return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可',awk:isAwk(B,id)}):backMC(42)).join('')}</div>`;
+  return `<div class="ecorow opp"><span class="lbl">生態</span>${B.P.eco.map(id=>A.known.includes(id)?mcHTML(C[id],{w:42,rest:ready(B,id,t)?'':'不可',awk:isAwk(B,id),eye:eyeOn(A,id)}):backMC(42)).join('')}</div>`;
 }
 const ecoW=()=>Math.max(46,Math.min(70,Math.floor((Math.min(innerWidth,480)-24-4*6-14)/5)));
 function myRow(){
@@ -1422,7 +1460,7 @@ function handHTML(){
   if(inBattle()){
     const A=S.b.A,t=S.b.turn;const ids=A.P.eco;
     return `<div class="hand">${ids.map((id,i)=>{const c=C[id];const r=!ready(A,id,t)?'使えない':(c.kind==='atk'&&A.stunNow)?'すくみ':'';
-      return hcHTML(c,{five:1,act:'bcard',sel:U.bA===id||U.bD===id,dim:!!r,rest:r,r:(i-(ids.length-1)/2)*3,awk:isAwk(A,id)})}).join('')}</div>`;
+      return hcHTML(c,{five:1,act:'bcard',sel:U.bA===id||U.bD===id,dim:!!r,rest:r,r:(i-(ids.length-1)/2)*3,awk:isAwk(A,id),eye:eyeOn(S.b.B,id)})}).join('')}</div>`;
   }
   const me=S.me;
   if(!me.hand.length)return `<div class="hand"><span class="empty">手札なし</span></div>`;
@@ -1560,6 +1598,32 @@ function gkPop(g){return new Promise(res=>{
   el.innerHTML=`<div class="gkp ${mine?'me':'op'} r-${k.rar}"><div class="gkpi">${gkHTML(k,70)}</div><div class="gkpt"><small>${mine?'あなた':OPP()}の学名が働いた</small><b>${esc(k.name)}</b><span>${esc(k.eff)}</span></div></div>`;
   try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
   setTimeout(()=>{const x=el.firstElementChild;x&&x.classList.add('out');setTimeout(()=>{el.innerHTML='';res()},280)},1700)})}
+
+/* ---------- のぞき見・毒・すくみ・目くらみの知らせ ---------- */
+const ST_INFO={毒:{t:'毒を受けた',d:'2ターンのあいだ、ターンの終わりに −1'},すくみ:{t:'すくんだ',d:'次のターン、攻めを出せない'},目くらみ:{t:'目がくらんだ',d:'次のターン、先に手を見せる'}};
+/* 相手が「のぞき見で」知っている、まだ出していないカード */
+const eyeOn=(viewer,id)=>!!viewer&&(viewer.peeked||[]).includes(id)&&!((viewer.seenN||{})[id]);
+function popLayer(){let el=$('#pkp');if(!el){el=document.createElement('div');el.id='pkp';document.body.appendChild(el);el.addEventListener('click',()=>{el._skip&&el._skip()})}return el}
+function popShow(html,ms){return new Promise(res=>{const el=popLayer();el.innerHTML=html;el.classList.add('on');
+  let done=false;const end=()=>{if(done)return;done=true;const x=el.firstElementChild;x&&x.classList.add('out');setTimeout(()=>{el.innerHTML='';el.classList.remove('on');el._skip=null;res()},260)};
+  el._skip=end;setTimeout(end,ms)})}
+/* のぞき見：who が相手の id を見た */
+function peekPop(g){const mine=g.who==='A';const c=C[g.id];if(!c)return Promise.resolve();
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  return popShow(`<div class="pkc ${mine?'me':'op'}"><div class="pkh">${ic('のぞき見')}<span>${mine?'のぞき見':`${OPP()}にのぞかれた`}</span></div>
+    <div class="pkcard">${fcHTML(c,{w:112,act:'none'})}</div>
+    <div class="pkt">${mine?`${OPP()}の生態に<b>「${esc(c.name)}」</b>がある`:`あなたの<b>「${esc(c.name)}」</b>を知られた`}<small>${mine?'このターンから、相手の列に目の印つきで並ぶ':'手札のこのカードに目の印がつく'}</small></div></div>`,2100)}
+/* 毒・すくみ・目くらみを受けた */
+function statusPop(g){const mine=g.who==='A';const inf=ST_INFO[g.type];if(!inf)return Promise.resolve();
+  try{navigator.vibrate&&navigator.vibrate(g.type==='毒'?[30,40,30]:40)}catch(e){}
+  const drips=g.type==='毒'?Array.from({length:9},(_,i)=>`<i class="drip" style="left:${8+i*10.5}%;animation-delay:${(i%4)*120}ms"></i>`).join(''):'';
+  return popShow(`<div class="stc st-${g.type} ${mine?'me':'op'}">${drips}<div class="sti">${ic(g.type)}</div><div class="stt"><b>${mine?'あなた':OPP()}は${inf.t}</b><small>${inf.d}</small></div></div>`,1700)}
+/* 毒が回った（ターンの終わり） */
+function poisonTick(k){const mine=k==='A';
+  try{navigator.vibrate&&navigator.vibrate([20,30,20])}catch(e){}
+  const pl=document.querySelector(mine?'.pl.me':'.pl.cpu');if(pl){pl.classList.remove('poisoned');void pl.offsetWidth;pl.classList.add('poisoned')}
+  return popShow(`<div class="stc st-毒 tick ${mine?'me':'op'}"><div class="sti">${ic('毒')}</div><div class="stt"><b>${mine?'あなた':OPP()}に毒が回った　<em>−1</em></b><small>${mine?'':''}</small></div></div>`,1300)}
+async function noticeSeq(list){for(const f of list)await f()}
 
 /* ---------- 決戦：出すとこうなる（表示だけ。進行には触らない） ---------- */
 const GENC=(cat,kind)=>({id:'_g'+cat,name:CATN[cat]+(kind==='atk'?'攻め':'守り'),kind,cat,eff:'',traits:[],env:[]});
@@ -1784,7 +1848,8 @@ function onState(nv){
     const pl=prev.b?prev.b.log.length:0;
     if(S.b&&S.b.log.length>pl){const e=S.b.log[0];queue(()=>animateTurn(e))}
     if(S.b&&S.b.ev&&!(prev.b&&prev.b.ev)){const ev=snap(S.b.ev);queue(()=>playEvent(ev))}
-    if(S.b&&!prev.b&&(S.b.gkStart||[]).length){const gs=snap(S.b.gkStart);queue(async()=>{for(const g of gs)await gkPop(g)})}
+    if(S.b&&!prev.b&&((S.b.gkStart||[]).length||(S.b.pkStart||[]).length||(S.b.stStart||[]).length)){const gs=snap(S.b.gkStart||[]),ps=snap(S.b.pkStart||[]),ss=snap(S.b.stStart||[]);queue(async()=>{for(const g of gs)await gkPop(g);for(const g of ss)await statusPop(g);for(const g of ps)await peekPop(g)})}
+    if(S.b&&S.b.pkAct&&(!prev.b||!prev.b.pkAct||prev.b.pkAct.seq!==S.b.pkAct.seq)&&prev.b){const ps=snap(S.b.pkAct.list);queue(async()=>{for(const g of ps)await peekPop(g)})}
     if(S.b&&prev.b){const a=prev.b.A.lastPeek,b=S.b.A.lastPeek;if(b!=null&&b!==a)toast(b?`のぞき見：「${C[b].name}」`:'のぞけなかった')}
     if(S.phase==='round'&&prev.phase==='setup')U.evNew=true;
   }else if(S.phase==='battle'&&!S.b.log.length)queue(()=>new Promise(res=>{U.resDone=res;openModal({type:'intro',lock:true})}));
@@ -1806,6 +1871,9 @@ async function animateTurn(e){
   for(let i=0;i<e.steps.length;i++){U.anim.shown=i+1;render();await sleep(900)}
   if(!e.steps.length){render();await sleep(500)}
   for(const g of (e.gk||[]))await gkPop(g);
+  for(const g of (e.st||[]))await statusPop(g);
+  for(const k of ['A','B'])if(e.pois&&e.pois[k])await poisonTick(k);
+  for(const g of (e.pk||[]))await peekPop(g);
   U.anim.stage='done';render();
   popDmg('me',e.dA);popDmg('cpu',e.dB);
   await new Promise(res=>{U.turnDone=res});
